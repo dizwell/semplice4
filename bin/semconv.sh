@@ -86,7 +86,7 @@ esac
 
 function prompt_output {
 options=(--no-tags --backtitle "Semplice Audio Conversion" --radiolist "Pick the OUTPUT audio format" 10 80 0)
-if [[ $INPUTFORMAT == "ISO" || $INPUTFORMAT == "ISO" ]]; then
+if [[ $INPUTFORMAT == "ISO" || $INPUTFORMAT == "DSF" ]]; then
   SINKS=("FLAC" "Standard FLAC (44.1KHz, 16-bit)" "HIRES" "Hi-res FLAC (88.2KHz, 24-bit)" "XHIRES" "Super Hi-res FLAC (176.4KHz, 24-bit)" "AIFF" "AIFF")
   SINKCODEC=$(dialog "${options[@]}" \
   "${SINKS[0]}" "${SINKS[1]}" OFF \
