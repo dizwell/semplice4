@@ -594,6 +594,13 @@ local schemes = wezterm.get_builtin_color_schemes()
 if not schemes[config.color_scheme] then
   config.color_scheme = "Galaxy"
 end
+-- An orange cursor (as Giocoso's), so it shows in dialog's grey input fields: Galaxy's own cursor is grey
+local cursorscheme = schemes[config.color_scheme]
+cursorscheme.cursor_bg = '#E07D13'
+cursorscheme.cursor_border = '#E07D13'
+cursorscheme.cursor_fg = 'black'
+config.color_schemes = { ['Semplice'] = cursorscheme }
+config.color_scheme = 'Semplice'
 return config
 EOF
   # Under WSL (Linux on Windows), WezTerm needs the WebGpu front end, no Wayland switch and no title bar
