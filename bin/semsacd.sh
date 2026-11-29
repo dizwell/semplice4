@@ -38,8 +38,6 @@ exitStatus=$?                                        # 0 means user hit [OK] but
 SACDIP="${SACDIP//[[:space:]]/}"                     # The form ends its answer with a newline
 if [[ $exitStatus -eq 1 || $exitStatus -eq 255 ]]; then
   SACDIP="999.0.0.0"
-else
-  echo "$SACDIP" > "$CONFDIR/txt/sacdip.txt"
 fi
 }
 
@@ -101,7 +99,9 @@ if [[ -z $RIPDIR ]]; then return; fi                  # Folder prompt cancelled:
 while [[ $badip -eq 1 ]]; do
   ip_prompt
   if [[ $SACDIP != "999.0.0.0" ]]; then
+    TYPEDIP="$SACDIP"
     validate_ip $SACDIP
+    if [[ $badip -eq 0 ]]; then echo "$TYPEDIP" > "$CONFDIR/txt/sacdip.txt"; fi   # Remember only a valid address (as typed), whether or not a player answers there
     GOODIP=1
   else
     GOODIP=0
