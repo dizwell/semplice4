@@ -27,7 +27,6 @@ if [[ -f $CONFDIR/txt/semplice.conf ]]; then
 
   if [[ $OPTICAL_OFFSET == *"+"* ]]; then OPTICAL_OFFSET="${OPTICAL_OFFSET//+}"; fi    # Positive offsets have the '+' stripped if supplied: it's not syntactically necessary
 
-  if [[ ${FLAC_QUALITY,,} == "high" || ${FLAC_QUALITY,,} == "extreme" ]]; then FLAC_QUALITY=${FLAC_QUALITY,,}; else FLAC_QUALITY="standard"; fi   # Anything else, in any capitalisation, is standard
   if [[ ${RIPMODE,,} == "safe" ]]; then RIPMODE="safe"; else RIPMODE="fast"; fi       # Rip mode is fast (-Z: no checking, much quicker, confirmed by AccurateRip) unless explicitly set to safe (cdparanoia's full checking)
 
 
@@ -175,7 +174,6 @@ OPTICAL_DEVICE=/dev/cdrom
 OPTICAL_OFFSET=
 READ_RETRIES=40
 RIPMODE=fast
-FLAC_QUALITY=standard
 DELETE_WAV=yes
 RIP_FOLDER="\$HOME/Music"
 

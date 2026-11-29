@@ -266,27 +266,10 @@ tput cvvis
 }
 
 function convert_to_flac {
-# Allow for normal audio CD, hi-res and bonkers, if they insist!
+# Audio CDs are always 16-bit, 44.1KHz, so the FLACs are too
 # ----------------------------------------------------------------------------------------------
-if [[ -z $FLAC_QUALITY ]]; then
-  FLAC_QUALITY=standard
-fi
-
-if [[ $FLAC_QUALITY == "standard" ]]; then
-  BITDEPTH="-sample_fmt s16 -ar 44100"
-  BITS="16"
-  RES_TEXT="standard resolution"
-elif [[ $FLAC_QUALITY == "high" ]]; then
-  BITDEPTH="-sample_fmt s32 -ar 88200"
-  BITS="24"
-  RES_TEXT="high resolution"
-elif [[ $FLAC_QUALITY == "extreme" ]]; then
-  BITDEPTH="-sample_fmt s32 -ar 176400"
-  BITS="24"
-  RES_TEXT="extreme resolution"
-fi
-tput cup 22 4; echo "Now converting ripped files to $RES_TEXT FLACs...                        "
-$FDPROG -j 4 -d 1 -t f -e "wav" -x "$FFMPEG" -nostdin -hide_banner -loglevel 0 -i "{}" $BITDEPTH -y "{.}-$BITS.flac"
+tput cup 22 4; echo "Now converting ripped files to FLACs...                        "
+$FDPROG -j 4 -d 1 -t f -e "wav" -x "$FFMPEG" -nostdin -hide_banner -loglevel 0 -i "{}" -sample_fmt s16 -ar 44100 -y "{.}-16.flac"
 
 # Now delete the source WAVs, if configured to do so
 # ----------------------------------------------------------------------------------------------
