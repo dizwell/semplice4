@@ -14,8 +14,7 @@
 #
 # After a rip, the script will verify the ripped files for
 # consistency with the AccurateRip database, using Semplice's own
-# checker, semarv, in the exec folder (on Linux and macOS alike,
-# unless hyper-accurate ripping is in use)
+# checker, semarv, in the exec folder (on Linux and macOS alike)
 #
 ####################################################################
 source "$CONFDIR/bin/semtput.sh" 
@@ -26,16 +25,10 @@ if [[ -z $DELETE_WAV ]]; then DELETE_WAV=1; fi
 tput civis
 
 function offset_confirm {
-# Applies the hyper-accurate adjustment (if on) to whichever offset this rip is using, then shows it
-# with Continue/Cancel. Expects DEVICE_OFFSET and OFFSETSOURCE to be set.
-local hypernote=""
+# Shows the read offset this rip is using, with Continue/Cancel. Expects DEVICE_OFFSET and OFFSETSOURCE to be set.
 READSPEED=48                                                               # Read speed asked of the drive in fast mode (CD "x" speed); the drive may ignore it
 if [[ $RIPMODE == "fast" ]]; then FASTFLAG="-Z -S $READSPEED"; RIPMODETEXT="fast mode, ${READSPEED}x"; else FASTFLAG=""; RIPMODETEXT="safe mode"; fi   # Fast mode: cdparanoia reads once, without its error checking, asking the drive for 24x speed
-if [[ $HYPER_ACCURATERIP -eq 1 ]]; then
-  DEVICE_OFFSET=$((DEVICE_OFFSET - 30))
-  hypernote="\n\nHyper-accurate reads are switched on, so it has been reduced by 30."
-fi
-dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Read offset " --yes-label "Continue" --no-label "Cancel" --yesno "\nRead offset: $DEVICE_OFFSET\n($OFFSETSOURCE)$hypernote\n\nRips will be performed with the command:\n\ncdparanoia -B $OPTICAL_DEVICE --never-skip=$READ_RETRIES ${FASTFLAG:+$FASTFLAG }-O $DEVICE_OFFSET" 15 76 || { RIPCANCELLED=1; return; }     # Cancel/Esc: stop before ripping
+dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Read offset " --yes-label "Continue" --no-label "Cancel" --yesno "\nRead offset: $DEVICE_OFFSET\n($OFFSETSOURCE)\n\nRips will be performed with the command:\n\ncdparanoia -B $OPTICAL_DEVICE --never-skip=$READ_RETRIES ${FASTFLAG:+$FASTFLAG }-O $DEVICE_OFFSET" 15 76 || { RIPCANCELLED=1; return; }     # Cancel/Esc: stop before ripping
 }
 
 function cdrom_identify_macos {
@@ -355,38 +348,35 @@ if [[ $NODEVICE -eq 0 && $RIPCANCELLED -eq 0 ]]; then
   perform_rip
   if [[ $RIPCANCELLED -eq 1 ]]; then tput cvvis; return; fi               # The rip folder could not be used: back to the Ripping menu
 
-  # If hyper-accurate rips are switched on, then there's no point comparing this rip with
-  # anything in the AccurateRip database. Only do the comparison if hyper_accurate is off AND
-  # Semplice's AccurateRip checker (semarv) exists for this computer
+  # Compare this rip with the AccurateRip database, if Semplice's AccurateRip checker (semarv)
+  # exists for this computer
   # ----------------------------------------------------------------------------------------------
-  if [[ $HYPER_ACCURATERIP -eq 0 ]]; then
-    ARVPROG=$(semarv_path)
-    if [[ -n $ARVPROG ]]; then
-      verify_rip
-      echo "" >> "$CONFDIR/rip/ripaccuracy.txt"
-      echo "Ripping done with command: cdparanoia -B -e -d $OPTICAL_DEVICE --never-skip=$READ_RETRIES $FASTFLAG -O $DEVICE_OFFSET" >> "$CONFDIR/rip/ripaccuracy.txt"
+  ARVPROG=$(semarv_path)
+  if [[ -n $ARVPROG ]]; then
+    verify_rip
+    echo "" >> "$CONFDIR/rip/ripaccuracy.txt"
+    echo "Ripping done with command: cdparanoia -B -e -d $OPTICAL_DEVICE --never-skip=$READ_RETRIES $FASTFLAG -O $DEVICE_OFFSET" >> "$CONFDIR/rip/ripaccuracy.txt"
 
-      # A fast rip that didn't fully match AccurateRip (or whose CD isn't in the database, so it can't be
-      # confirmed) can be re-ripped straight away in safe mode, replacing the fast rip's files
-      if [[ $RIPMODE == "fast" && ( $RESULT == "RESULT: NOMATCH" || $RESULT == "RESULT: NOTINDB" || $RESULT == "RESULT: PARTIAL "* ) ]]; then
-        dialog --backtitle "Semplice Audio CD Ripping" --title " Re-rip in safe mode? " --yes-label " Re-rip safely " --no-label " Keep this rip " \
-               --yesno "\nThis fast rip could not be confirmed as accurate.\n\nDo you want to rip the CD again now in safe mode? Safe mode is much slower, but checks every read. The fast rip's files will be replaced." 12 80
-        if [[ $? -eq 0 ]]; then
-          for d in "${RIPPED_FOLDERS[@]}"; do [[ -n $d && -d $d ]] && rm -rf "$d"; done   # Remove only the folders this rip created
-          rm -f "$CONFDIR/rip"/*.wav 2>/dev/null
-          RIPMODE="safe"; FASTFLAG=""; RIPMODETEXT="safe mode"                              # For this re-rip only: the configuration is not changed
-          rip_recordings
-          if [[ $RIPCANCELLED -eq 0 ]]; then
-            verify_rip
-            echo "" >> "$CONFDIR/rip/ripaccuracy.txt"
-            echo "Ripping done with command: cdparanoia -B -e -d $OPTICAL_DEVICE --never-skip=$READ_RETRIES -O $DEVICE_OFFSET" >> "$CONFDIR/rip/ripaccuracy.txt"
-          fi
-          source "$CONFDIR/bin/semparse.sh"                                             # Put RIPMODE back to its configured value
+    # A fast rip that didn't fully match AccurateRip (or whose CD isn't in the database, so it can't be
+    # confirmed) can be re-ripped straight away in safe mode, replacing the fast rip's files
+    if [[ $RIPMODE == "fast" && ( $RESULT == "RESULT: NOMATCH" || $RESULT == "RESULT: NOTINDB" || $RESULT == "RESULT: PARTIAL "* ) ]]; then
+      dialog --backtitle "Semplice Audio CD Ripping" --title " Re-rip in safe mode? " --yes-label " Re-rip safely " --no-label " Keep this rip " \
+             --yesno "\nThis fast rip could not be confirmed as accurate.\n\nDo you want to rip the CD again now in safe mode? Safe mode is much slower, but checks every read. The fast rip's files will be replaced." 12 80
+      if [[ $? -eq 0 ]]; then
+        for d in "${RIPPED_FOLDERS[@]}"; do [[ -n $d && -d $d ]] && rm -rf "$d"; done   # Remove only the folders this rip created
+        rm -f "$CONFDIR/rip"/*.wav 2>/dev/null
+        RIPMODE="safe"; FASTFLAG=""; RIPMODETEXT="safe mode"                              # For this re-rip only: the configuration is not changed
+        rip_recordings
+        if [[ $RIPCANCELLED -eq 0 ]]; then
+          verify_rip
+          echo "" >> "$CONFDIR/rip/ripaccuracy.txt"
+          echo "Ripping done with command: cdparanoia -B -e -d $OPTICAL_DEVICE --never-skip=$READ_RETRIES -O $DEVICE_OFFSET" >> "$CONFDIR/rip/ripaccuracy.txt"
         fi
+        source "$CONFDIR/bin/semparse.sh"                                             # Put RIPMODE back to its configured value
       fi
-    else
-      dialog --stdout --backtitle "Semplice Audio CD Ripping" --msgbox "Semplice's AccurateRip checker (semarv) is missing for this computer, so this rip cannot be verified in the AccurateRip database." 8 80
     fi
+  else
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --msgbox "Semplice's AccurateRip checker (semarv) is missing for this computer, so this rip cannot be verified in the AccurateRip database." 8 80
   fi
   rm -f "$CONFDIR/rip"/*.wav 2>/dev/null
   if [[ $OSFAMILY != "MACOS" ]]; then eject $OPTICAL_DEVICE; fi        # macOS ejects with drutil, below

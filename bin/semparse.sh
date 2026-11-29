@@ -30,15 +30,6 @@ if [[ -f $CONFDIR/txt/semplice.conf ]]; then
   if [[ ${FLAC_QUALITY,,} == "high" || ${FLAC_QUALITY,,} == "extreme" ]]; then FLAC_QUALITY=${FLAC_QUALITY,,}; else FLAC_QUALITY="standard"; fi   # Anything else, in any capitalisation, is standard
   if [[ ${RIPMODE,,} == "safe" ]]; then RIPMODE="safe"; else RIPMODE="fast"; fi       # Rip mode is fast (-Z: no checking, much quicker, confirmed by AccurateRip) unless explicitly set to safe (cdparanoia's full checking)
 
-  if ! [[ -z $HYPER_ACCURATERIP ]]; then                                          # Hyper AccurateRip, if set, must be Yes or No, with the default being No and being interpreted as 0 or 1.
-    if [[ ${HYPER_ACCURATERIP^^} == "YES" ]] ; then
-      HYPER_ACCURATERIP=1
-    else
-      HYPER_ACCURATERIP=0
-    fi
-  else
-    HYPER_ACCURATERIP=0
-  fi
 
   if ! [[ -z $DELETE_WAV ]]; then                            # Delete_Wav, if set, must be Yes or No, with the default being yes (and being interpreted as 1).
     if [[ ${DELETE_WAV^^} == "NO" ]] ; then
@@ -182,7 +173,6 @@ ALERT=1
 # ====================================================================
 OPTICAL_DEVICE=/dev/cdrom
 OPTICAL_OFFSET=
-HYPER_ACCURATERIP=no
 READ_RETRIES=40
 RIPMODE=fast
 FLAC_QUALITY=standard
