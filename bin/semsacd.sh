@@ -33,7 +33,7 @@ fi
 
 function ip_prompt {
 # A one-field form, not an inputbox, so the field is highlighted while it has the focus
-SACDIP=$(dialog --backtitle "Semplice SACD Ripping" --title " IP Address of your SACD Reader Device " --form "\n\nEnter the IP address of your SACD Reader:" 12 80 1 "IP address:" 1 1 "$PROPOSEDIP" 1 14 20 0 3>&1 1>&2 2>&3 3>&-)
+SACDIP=$(dialog --backtitle "Semplice SACD Ripping" --title " Enter IP Address of SACD Reader " --form "" 8 50 1 "IP address:" 1 1 "$PROPOSEDIP" 1 14 20 0 3>&1 1>&2 2>&3 3>&-)
 exitStatus=$?                                        # 0 means user hit [OK] button. 1 means user hit [Cancel] button. 255 means user hit [Esc] key.
 SACDIP="${SACDIP//[[:space:]]/}"                     # The form ends its answer with a newline
 if [[ $exitStatus -eq 1 || $exitStatus -eq 255 ]]; then
