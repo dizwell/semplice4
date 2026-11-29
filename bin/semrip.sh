@@ -221,9 +221,9 @@ for ((index=0; index < ${#STARTARRAY[@]}; index++)); do
 
   
   if [[ $OSFAMILY != "MACOS" ]]; then  
-    tput cup 25 0; cdparanoia -B "$TRACKRANGE" -e -d $OPTICAL_DEVICE --never-skip=$READ_RETRIES $FASTFLAG -O "$DEVICE_OFFSET" 1>/tmp/rip.log 2>&1 &
+    tput civis; cdparanoia -B "$TRACKRANGE" -e -d $OPTICAL_DEVICE --never-skip=$READ_RETRIES $FASTFLAG -O "$DEVICE_OFFSET" 1>/tmp/rip.log 2>&1 &
   elif [[ $OSFAMILY == "MACOS" ]]; then 
-    tput cup 25 0; cdparanoia -B "$TRACKRANGE" -e -d "$OPTICAL_DEVICE" --never-skip=$READ_RETRIES $FASTFLAG -O "$DEVICE_OFFSET" 1>/tmp/rip.log 2>&1 &  
+    tput civis; cdparanoia -B "$TRACKRANGE" -e -d "$OPTICAL_DEVICE" --never-skip=$READ_RETRIES $FASTFLAG -O "$DEVICE_OFFSET" 1>/tmp/rip.log 2>&1 &  
   fi
   RIPPID=$!                                                                  # cdparanoia, running in the background
   disown "$RIPPID" 2>/dev/null                                               # So bash prints no "Killed" notice if it dies
@@ -250,11 +250,12 @@ for ((index=0; index < ${#STARTARRAY[@]}; index++)); do
 
     # Percentages passed to dialog's Guage tool need to be integers, which is what {var%.*} achieves
     echo ${PCT%.*} | dialog --backtitle "Semplice Audio CD Ripping" --gauge "Using device: $OPTICAL_DEVICE [$DEVICENAME] \nRipping to: $THISRIP_FOLDER \nUsing read offset: $DEVICE_OFFSET, read-retries: $READ_RETRIES, $RIPMODETEXT \n \nReading audio sample: $COUNT/$DENOM" 10 70 0
+    tput civis                                                                              # dialog switches the cursor back on as it exits: hide it again
     sleep 1
-    tput cup 25 0
   done
   COUNTER=$((COUNTER+1))
   echo 100 | dialog --backtitle "Semplice Audio CD Ripping" --gauge "Using device: $OPTICAL_DEVICE [$DEVICENAME] \nRipping to: $THISRIP_FOLDER \nUsing read offset: $DEVICE_OFFSET, read-retries: $READ_RETRIES, $RIPMODETEXT \n \nReading audio sample: $COUNT/$DENOM" 10 70 0
+  tput civis
 
   # Before converting to FLAC, we copy all WAVs to the rip folder, to enable later AccurateRip verification check
   # ------------------------------------------------------------------------------------------------------------
