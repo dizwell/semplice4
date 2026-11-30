@@ -58,44 +58,44 @@ if [[ $1 == "tag" ]]; then
        if [[ -w $f ]]; then
          source "$CONFDIR/bin/semtags.sh" auto meta;
          AUTOMODE=1; source "$CONFDIR/bin/semtrks.sh"
-         smenuoptions tag
+         { MENUNEXT=tag; break; }
        else
          if [[ -z $f ]]; then NOWRITEMSG="There are no FLACs in this folder, so Semplice cannot continue."; else NOWRITEMSG="There are files in this folder of FLACs that are not writeable, so Semplice cannot continue."; fi
          dialog --title "Semplice Album Tags" --msgbox "\\n\\n$NOWRITEMSG\\n\\nClick OK to return to the main menu." 12 70
-         smenuoptions tag
+         { MENUNEXT=tag; break; }
        fi
        ;;
     1) f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
        if [[ -w $f ]]; then
          source "$CONFDIR/bin/semtags.sh" auto meta;
          AUTOMODE=1; source "$CONFDIR/bin/semtrks.sh"
-         smenuoptions tag
+         { MENUNEXT=tag; break; }
        else
          if [[ -z $f ]]; then NOWRITEMSG="There are no FLACs in this folder, so Semplice cannot continue."; else NOWRITEMSG="There are files in this folder of FLACs that are not writeable, so Semplice cannot continue."; fi
          dialog --title "Semplice Album Tags" --msgbox "\\n\\n$NOWRITEMSG\\n\\nClick OK to return to the main menu." 12 70
-         smenuoptions tag
+         { MENUNEXT=tag; break; }
        fi
        ;;
-    2 ) source "$CONFDIR/bin/semtags.sh"; smenuoptions tag;;
-    3 ) AUTOMODE=0; BREAKME=0; source "$CONFDIR/bin/semtrks.sh"; smenuoptions tag;;
-    4 ) source "$CONFDIR/bin/semrenum.sh"; smenuoptions tag;;
-    5 ) source "$CONFDIR/bin/semart.sh"; smenuoptions tag;;
-    6 ) source "$CONFDIR/bin/semcus.sh"; smenuoptions tag;;
-    7 ) source "$CONFDIR/bin/semmeta.sh"; smenuoptions tag;;
-    8 ) source "$CONFDIR/bin/semxart.sh"; smenuoptions tag;;
-    9 ) source "$CONFDIR/bin/semcuee.sh"; smenuoptions tag;;
-    W|w ) source "$CONFDIR/bin/semdir.sh" flaconly; cd "$WORKINGDIR"; smenuoptions tag ;;
+    2 ) source "$CONFDIR/bin/semtags.sh"; { MENUNEXT=tag; break; };;
+    3 ) AUTOMODE=0; BREAKME=0; source "$CONFDIR/bin/semtrks.sh"; { MENUNEXT=tag; break; };;
+    4 ) source "$CONFDIR/bin/semrenum.sh"; { MENUNEXT=tag; break; };;
+    5 ) source "$CONFDIR/bin/semart.sh"; { MENUNEXT=tag; break; };;
+    6 ) source "$CONFDIR/bin/semcus.sh"; { MENUNEXT=tag; break; };;
+    7 ) source "$CONFDIR/bin/semmeta.sh"; { MENUNEXT=tag; break; };;
+    8 ) source "$CONFDIR/bin/semxart.sh"; { MENUNEXT=tag; break; };;
+    9 ) source "$CONFDIR/bin/semcuee.sh"; { MENUNEXT=tag; break; };;
+    W|w ) source "$CONFDIR/bin/semdir.sh" flaconly; cd "$WORKINGDIR"; { MENUNEXT=tag; break; } ;;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
-    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; smenuoptions tag;;
+    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; { MENUNEXT=tag; break; };;
     X|x ) exit_program ;;                      # Same tidy exit as Ctrl+C (no tag cleaning)
-    R|r ) MENUNAV=1; smenuoptions rip;;
-    T|t ) MENUNAV=1; smenuoptions tag;;
-    S|s ) MENUNAV=1; smenuoptions super;;
-    A|a ) MENUNAV=1; smenuoptions audio;;
-    M|m ) MENUNAV=1; smenuoptions misc;;
-    Q|q ) MENUNAV=1; smenuoptions quit;;
-    '[D') MENUNAV=1; smenuoptions quit;;
-    '[C') MENUNAV=1; smenuoptions audio;;
+    R|r ) MENUNAV=1; { MENUNEXT=rip; break; };;
+    T|t ) MENUNAV=1; { MENUNEXT=tag; break; };;
+    S|s ) MENUNAV=1; { MENUNEXT=super; break; };;
+    A|a ) MENUNAV=1; { MENUNEXT=audio; break; };;
+    M|m ) MENUNAV=1; { MENUNEXT=misc; break; };;
+    Q|q ) MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[D') MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[C') MENUNAV=1; { MENUNEXT=audio; break; };;
     * ) A=1;;
   esac
   done
@@ -129,25 +129,25 @@ elif [[ $1 == "audio" ]]; then
     read -rsn2 option
   fi
   case $option in
-   "" ) source "$CONFDIR/bin/semmaxv.sh"; smenuoptions audio;;
-    1 ) source "$CONFDIR/bin/semmaxv.sh"; smenuoptions audio;;
-    2 ) source "$CONFDIR/bin/semconv.sh"; smenuoptions audio;;
-    3 ) source "$CONFDIR/bin/semspec.sh"; smenuoptions audio;;
+   "" ) source "$CONFDIR/bin/semmaxv.sh"; { MENUNEXT=audio; break; };;
+    1 ) source "$CONFDIR/bin/semmaxv.sh"; { MENUNEXT=audio; break; };;
+    2 ) source "$CONFDIR/bin/semconv.sh"; { MENUNEXT=audio; break; };;
+    3 ) source "$CONFDIR/bin/semspec.sh"; { MENUNEXT=audio; break; };;
     4 ) metaflac --remove-replay-gain *.flac 2>/dev/null
         dialog --stdout --backtitle "Semplice FLAC Volume Un-Boosting" --msgbox "All FLACs have had their metadata volume-boosting tags removed: \n\nClick OK to return to the main program menu." 8 80
-        smenuoptions audio;;
-    W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; smenuoptions audio;;
+        { MENUNEXT=audio; break; };;
+    W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; { MENUNEXT=audio; break; };;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
-    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; smenuoptions audio;;
+    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; { MENUNEXT=audio; break; };;
     X|x ) exit_program ;;                      # Same tidy exit as Ctrl+C (no tag cleaning)
-    R|r ) MENUNAV=1; smenuoptions rip;;
-    T|t ) MENUNAV=1; smenuoptions tag;;
-    S|s ) MENUNAV=1; smenuoptions super;;
-    A|a ) MENUNAV=1; smenuoptions audio;;
-    M|m ) MENUNAV=1; smenuoptions misc;;
-    Q|q ) MENUNAV=1; smenuoptions quit;;
-    '[D') MENUNAV=1; smenuoptions tag;;
-    '[C') MENUNAV=1; smenuoptions super;;
+    R|r ) MENUNAV=1; { MENUNEXT=rip; break; };;
+    T|t ) MENUNAV=1; { MENUNEXT=tag; break; };;
+    S|s ) MENUNAV=1; { MENUNEXT=super; break; };;
+    A|a ) MENUNAV=1; { MENUNEXT=audio; break; };;
+    M|m ) MENUNAV=1; { MENUNEXT=misc; break; };;
+    Q|q ) MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[D') MENUNAV=1; { MENUNEXT=tag; break; };;
+    '[C') MENUNAV=1; { MENUNEXT=super; break; };;
     * ) A=1;;
   esac
   done
@@ -180,22 +180,22 @@ elif [[ $1 == "super" ]]; then
     read -rsn2 option
   fi
   case $option in
-   "" ) source "$CONFDIR/bin/semcaom.sh"; smenuoptions super;;
-    1 ) source "$CONFDIR/bin/semcaom.sh"; smenuoptions super;;
-    2 ) source "$CONFDIR/bin/semcaos.sh"; smenuoptions super;;
-    3 ) source "$CONFDIR/bin/semcuee.sh"; smenuoptions super;;
-    W|w ) source "$CONFDIR/bin/semdir.sh" flaconly; cd "$WORKINGDIR"; smenuoptions super ;;
+   "" ) source "$CONFDIR/bin/semcaom.sh"; { MENUNEXT=super; break; };;
+    1 ) source "$CONFDIR/bin/semcaom.sh"; { MENUNEXT=super; break; };;
+    2 ) source "$CONFDIR/bin/semcaos.sh"; { MENUNEXT=super; break; };;
+    3 ) source "$CONFDIR/bin/semcuee.sh"; { MENUNEXT=super; break; };;
+    W|w ) source "$CONFDIR/bin/semdir.sh" flaconly; cd "$WORKINGDIR"; { MENUNEXT=super; break; } ;;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
-    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; smenuoptions super;;
+    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; { MENUNEXT=super; break; };;
     X|x ) exit_program ;;                      # Same tidy exit as Ctrl+C (no tag cleaning)
-    R|r ) MENUNAV=1; smenuoptions rip;;
-    T|t ) MENUNAV=1; smenuoptions tag;;
-    S|s ) MENUNAV=1; smenuoptions super;;
-    A|a ) MENUNAV=1; smenuoptions audio;;
-    M|m ) MENUNAV=1; smenuoptions misc;;
-    Q|q ) MENUNAV=1; smenuoptions quit;;
-    '[D') MENUNAV=1; smenuoptions audio;;
-    '[C') MENUNAV=1; smenuoptions rip;;
+    R|r ) MENUNAV=1; { MENUNEXT=rip; break; };;
+    T|t ) MENUNAV=1; { MENUNEXT=tag; break; };;
+    S|s ) MENUNAV=1; { MENUNEXT=super; break; };;
+    A|a ) MENUNAV=1; { MENUNEXT=audio; break; };;
+    M|m ) MENUNAV=1; { MENUNEXT=misc; break; };;
+    Q|q ) MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[D') MENUNAV=1; { MENUNEXT=audio; break; };;
+    '[C') MENUNAV=1; { MENUNEXT=rip; break; };;
     * ) A=1;;
   esac
   done
@@ -229,23 +229,23 @@ elif [[ $1 == "rip" ]]; then
     read -rsn2 option
   fi
   case $option in
-   "" ) clear; source "$CONFDIR/bin/semrip.sh"; smenuoptions rip ;;
-    1 ) clear; source "$CONFDIR/bin/semrip.sh"; smenuoptions rip ;;
-    2 ) clear; source "$CONFDIR/bin/semdevpick.sh"; smenuoptions rip ;;
-    3 ) clear; source "$CONFDIR/bin/semkeydisc.sh"; smenuoptions rip ;;
-    4 ) clear; source "$CONFDIR/bin/semsacd.sh"; smenuoptions rip ;;
-    W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; smenuoptions rip ;;
+   "" ) clear; source "$CONFDIR/bin/semrip.sh"; { MENUNEXT=rip; break; } ;;
+    1 ) clear; source "$CONFDIR/bin/semrip.sh"; { MENUNEXT=rip; break; } ;;
+    2 ) clear; source "$CONFDIR/bin/semdevpick.sh"; { MENUNEXT=rip; break; } ;;
+    3 ) clear; source "$CONFDIR/bin/semkeydisc.sh"; { MENUNEXT=rip; break; } ;;
+    4 ) clear; source "$CONFDIR/bin/semsacd.sh"; { MENUNEXT=rip; break; } ;;
+    W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; { MENUNEXT=rip; break; } ;;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
-    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; smenuoptions rip;;
+    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; { MENUNEXT=rip; break; };;
     X|x ) exit_program ;;                      # Same tidy exit as Ctrl+C (no tag cleaning)
-    R|r ) MENUNAV=1; smenuoptions rip;;
-    T|t ) MENUNAV=1; smenuoptions tag;;
-    S|s ) MENUNAV=1; smenuoptions super;;
-    A|a ) MENUNAV=1; smenuoptions audio;;
-    M|m ) MENUNAV=1; smenuoptions misc;;
-    Q|q ) MENUNAV=1; smenuoptions quit;;
-    '[D') MENUNAV=1; smenuoptions super;;
-    '[C') MENUNAV=1; smenuoptions misc;;
+    R|r ) MENUNAV=1; { MENUNEXT=rip; break; };;
+    T|t ) MENUNAV=1; { MENUNEXT=tag; break; };;
+    S|s ) MENUNAV=1; { MENUNEXT=super; break; };;
+    A|a ) MENUNAV=1; { MENUNEXT=audio; break; };;
+    M|m ) MENUNAV=1; { MENUNEXT=misc; break; };;
+    Q|q ) MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[D') MENUNAV=1; { MENUNEXT=super; break; };;
+    '[C') MENUNAV=1; { MENUNEXT=misc; break; };;
     * ) A=1;;
   esac
   done
@@ -279,8 +279,8 @@ elif [[ $1 == "misc" ]]; then
     read -rsn2 option
   fi
   case $option in
-   "" ) source "$CONFDIR/bin/semconf.sh"; smenuoptions misc;;
-    1 ) source "$CONFDIR/bin/semconf.sh"; smenuoptions misc;;
+   "" ) source "$CONFDIR/bin/semconf.sh"; { MENUNEXT=misc; break; };;
+    1 ) source "$CONFDIR/bin/semconf.sh"; { MENUNEXT=misc; break; };;
     2 ) if [[ ! -d "$CONFDIR/tmp" ]]; then mkdir -p "$CONFDIR/tmp"; fi
         # As Giocoso and Niente: fetched from main (the release), trying up to five times; only a non-empty file counts
         if [[ ! -s "$CONFDIR/tmp/license.txt" ]]; then
@@ -300,21 +300,21 @@ elif [[ $1 == "misc" ]]; then
           rm -f "$CONFDIR/tmp/license.txt"
           dialog --backtitle "Semplice GPL v2 Software Licence" --msgbox "\nThe licence text could not be downloaded. Please check your internet connection and try again." 9 70
         fi
-        smenuoptions misc ;;
-    3 ) source "$CONFDIR/bin/semcolour.sh"; smenuoptions misc;;
-    4 ) check_new_version; smenuoptions misc;;
-    W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; smenuoptions misc ;;
+        { MENUNEXT=misc; break; } ;;
+    3 ) source "$CONFDIR/bin/semcolour.sh"; { MENUNEXT=misc; break; };;
+    4 ) check_new_version; { MENUNEXT=misc; break; };;
+    W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; { MENUNEXT=misc; break; } ;;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
-    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; smenuoptions misc;;
+    K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; { MENUNEXT=misc; break; };;
     X|x ) exit_program ;;                      # Same tidy exit as Ctrl+C (no tag cleaning)
-    R|r ) MENUNAV=1; smenuoptions rip;;
-    T|t ) MENUNAV=1; smenuoptions tag;;
-    S|s ) MENUNAV=1; smenuoptions super;;
-    A|a ) MENUNAV=1; smenuoptions audio;;
-    M|m ) MENUNAV=1; smenuoptions misc;;
-    Q|q ) MENUNAV=1; smenuoptions quit;;
-    '[D') MENUNAV=1; smenuoptions rip;;
-    '[C') MENUNAV=1; smenuoptions quit;;
+    R|r ) MENUNAV=1; { MENUNEXT=rip; break; };;
+    T|t ) MENUNAV=1; { MENUNEXT=tag; break; };;
+    S|s ) MENUNAV=1; { MENUNEXT=super; break; };;
+    A|a ) MENUNAV=1; { MENUNEXT=audio; break; };;
+    M|m ) MENUNAV=1; { MENUNEXT=misc; break; };;
+    Q|q ) MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[D') MENUNAV=1; { MENUNEXT=rip; break; };;
+    '[C') MENUNAV=1; { MENUNEXT=quit; break; };;
     * ) A=1;;
   esac
   done
@@ -342,18 +342,18 @@ elif [[ $1 == "quit" ]]; then
     read -rsn2 option
   fi
   case $option in
-   "" ) source "$CONFDIR/bin/semquit.sh" clean; smenuoptions quit ;;
-    1 ) source "$CONFDIR/bin/semquit.sh" clean; smenuoptions quit ;;
-    2 ) source "$CONFDIR/bin/semquit.sh" noclean; smenuoptions quit ;;
-    R|r ) MENUNAV=1; smenuoptions rip;;
-    T|t ) MENUNAV=1; smenuoptions tag;;
-    S|s ) MENUNAV=1; smenuoptions super;;
-    A|a ) MENUNAV=1; smenuoptions audio;;
-    M|m ) MENUNAV=1; smenuoptions misc;;
+   "" ) source "$CONFDIR/bin/semquit.sh" clean; { MENUNEXT=quit; break; } ;;
+    1 ) source "$CONFDIR/bin/semquit.sh" clean; { MENUNEXT=quit; break; } ;;
+    2 ) source "$CONFDIR/bin/semquit.sh" noclean; { MENUNEXT=quit; break; } ;;
+    R|r ) MENUNAV=1; { MENUNEXT=rip; break; };;
+    T|t ) MENUNAV=1; { MENUNEXT=tag; break; };;
+    S|s ) MENUNAV=1; { MENUNEXT=super; break; };;
+    A|a ) MENUNAV=1; { MENUNEXT=audio; break; };;
+    M|m ) MENUNAV=1; { MENUNEXT=misc; break; };;
     X|x ) exit_program ;;                      # Same tidy exit as Ctrl+C (no tag cleaning)
-    Q|q ) MENUNAV=1; smenuoptions quit;;
-    '[D') MENUNAV=1; smenuoptions misc;;
-    '[C') MENUNAV=1; smenuoptions tag;;
+    Q|q ) MENUNAV=1; { MENUNEXT=quit; break; };;
+    '[D') MENUNAV=1; { MENUNEXT=misc; break; };;
+    '[C') MENUNAV=1; { MENUNEXT=tag; break; };;
     * ) A=1;;
   esac
   done

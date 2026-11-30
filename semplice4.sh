@@ -136,10 +136,19 @@ function ctrl_c() {
   exit_program
 }
 
+# The menus run as one loop, not by calling themselves: a menu choice sets MENUNEXT to the menu to show next and leaves
+# its own loop, and this loop then draws that menu. So however long Semplice runs, the menus never nest inside each other.
+# Leaving a menu without setting MENUNEXT (quitting) ends the loop.
 function smenuoptions {
-tput civis
-source "$CONFDIR/bin/semmenudraw.sh"
-source "$CONFDIR/bin/semmenuoptions.sh"
+local _smenu="$1"
+while true; do
+  MENUNEXT=""
+  tput civis
+  source "$CONFDIR/bin/semmenudraw.sh" "$_smenu"
+  source "$CONFDIR/bin/semmenuoptions.sh" "$_smenu"
+  [[ -z $MENUNEXT ]] && break
+  _smenu=$MENUNEXT
+done
 }
 
 function menu_display {

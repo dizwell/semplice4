@@ -147,7 +147,8 @@ VALUES=$( 2>&1 1>&3 dialog --ok-label "Submit" \
 exitStatus=$?
 if [[ $exitStatus -eq 1 || $exitStatus -eq 255 ]]; then                   # They've pressed Cancel (1) or ESC (255): return to main menu
   unset TRACKTOTAL; unset FORMHEIGHT; unset ITEMSTRING
-  smenuoptions rip
+  exec 3>&-
+  RIPCANCELLED=1; return                                                   # Back to the Ripping menu, ripping nothing
 fi
 exec 3>&-
 
