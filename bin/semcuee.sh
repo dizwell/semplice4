@@ -31,7 +31,13 @@ fi
 
 cuesheet_edit
 if [[ -f $CONFDIR/tmp/tmp_cuesheet.txt ]]; then   # Only save if a cuesheet was found and opened for editing
-  metaflac --remove-tag=CUESHEET "$f"
-  metaflac $UTFCHARS --set-tag-from-file=CUESHEET="$CONFDIR/tmp/tmp_cuesheet.txt" "$f"
+  # Ask before storing: a graphical editor hands the file over and returns at once, so its window closing
+  # doesn't mean the editing is finished. The working file stays put until they choose.
+  dialog --backtitle "Semplice FLAC Tagging" --title " Edit Embedded Cuesheet " --yes-label " Store " --no-label " Discard " \
+         --yesno "\nWhen you've finished editing the cuesheet and saved it, choose Store to write it into the FLAC, or Discard to leave the FLAC as it was." 9 80
+  if [[ $? -eq 0 ]]; then
+    metaflac --remove-tag=CUESHEET "$f"
+    metaflac $UTFCHARS --set-tag-from-file=CUESHEET="$CONFDIR/tmp/tmp_cuesheet.txt" "$f"
+  fi
   rm -f "$CONFDIR/tmp/tmp_cuesheet.txt"
 fi
