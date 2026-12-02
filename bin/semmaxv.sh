@@ -63,7 +63,10 @@ elif (( $(echo "scale=4; $CANDIDATE_BOOST > 0.5" | bc -l) )); then
   else
     DISPCANDIDATE_BOOST="+$CANDIDATE_BOOST"
   fi
-  dialog --backtitle "Semplice FLAC Volume Boosting" --title " Non-distorting Volume Boost Possible " --yes-label " Go ahead and boost " --no-label " Quit without boosting " --yesno "\nThe loudest FLAC in this folder is: \n\n  $CANDIDATE_FILE\n\nThat and all other FLACs in this folder can be safely volume-boosted by $DISPCANDIDATE_BOOST dB.\n\nDo you want to apply that volume boost or not?" 14 80
+  # Show the loudest FLAC's name on one line: anything longer than fits is cut short and ends with an ellipsis
+  DISPCANDIDATE_FILE="${CANDIDATE_FILE%"${CANDIDATE_FILE##*[![:space:]]}"}"
+  if (( ${#DISPCANDIDATE_FILE} > 72 )); then DISPCANDIDATE_FILE="${DISPCANDIDATE_FILE:0:71}…"; fi
+  dialog --backtitle "Semplice FLAC Volume Boosting" --title " Possible Non-distorting Volume Boost " --yes-label " Go ahead and boost " --no-label " Quit without boosting " --yesno "\nThe loudest FLAC in this folder is: \n\n  $DISPCANDIDATE_FILE\n\nThat and all other FLACs in this folder can be safely\nvolume-boosted by $DISPCANDIDATE_BOOST dB.\n\nDo you want to apply that volume boost or not?" 14 80
   exitStatus=$?   # 0 means user hit [yes] button. 1 means user hit [no] button. 255 means user hit [Esc] key.
   if [[ $exitStatus -eq 0 ]]; then CANBEBOOSTED=1; fi
   if [[ $exitStatus -eq 1 || $exitStatus -eq 255 ]]; then CANBEBOOSTED=0; fi
