@@ -87,7 +87,7 @@ esac
 function prompt_output {
 options=(--no-tags --backtitle "Semplice Audio Conversion" --radiolist "Pick the OUTPUT audio format" 10 80 0)
 if [[ $INPUTFORMAT == "ISO" || $INPUTFORMAT == "DSF" ]]; then
-  SINKS=("FLAC" "Standard FLAC (44.1KHz, 16-bit)" "HIRES" "Hi-res FLAC (88.2KHz, 24-bit)" "XHIRES" "Super Hi-res FLAC (176.4KHz, 24-bit)" "AIFF" "AIFF")
+  SINKS=("FLAC" "Standard FLAC (44.1kHz, 16-bit)" "HIRES" "Hi-res FLAC (88.2kHz, 24-bit)" "XHIRES" "Super Hi-res FLAC (176.4kHz, 24-bit)" "AIFF" "AIFF")
   SINKCODEC=$(dialog "${options[@]}" \
   "${SINKS[0]}" "${SINKS[1]}" OFF \
   "${SINKS[2]}" "${SINKS[3]}" OFF \
@@ -95,7 +95,7 @@ if [[ $INPUTFORMAT == "ISO" || $INPUTFORMAT == "DSF" ]]; then
   "${SINKS[6]}" "${SINKS[7]}" OFF \
    3>&1 1>&2 2>&3 3>&-)
 else
-  SINKS=("FLAC" "Standard FLAC (44.1KHz, 16-bit)" "HIRES" "Hi-res FLAC (88.2KHz, 24-bit)" "XHIRES" "Super Hi-res FLAC (176.4KHz, 24-bit)" "AIFF" "AIFF" "MP3" "MP3" "OGG" "OGG" "WMA" "WMA")
+  SINKS=("FLAC" "Standard FLAC (44.1kHz, 16-bit)" "HIRES" "Hi-res FLAC (88.2kHz, 24-bit)" "XHIRES" "Super Hi-res FLAC (176.4kHz, 24-bit)" "AIFF" "AIFF" "MP3" "MP3" "OGG" "OGG" "WMA" "WMA")
   SINKCODEC=$(dialog "${options[@]}" \
   "${SINKS[0]}" "${SINKS[1]}" OFF \
   "${SINKS[2]}" "${SINKS[3]}" OFF \
