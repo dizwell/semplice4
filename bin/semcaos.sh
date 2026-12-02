@@ -310,7 +310,7 @@ SPLITDONE=0; RGSOURCE=""; RGRESULT=""
 split_superflac
 if [[ $SPLITDONE -eq 1 ]]; then                                        # Only claim success if the split actually happened
   RGNOTE=""
-  if [[ $RGRESULT == "done" ]]; then RGNOTE="\n\nThe ReplayGain tags have been recalculated for the split tracks."; fi
+  if [[ $RGRESULT == "done" ]]; then RGNOTE="\n\nReplayGain tags have been recalculated for all split FLACs."; fi
   if [[ $RGRESULT == "failed" ]]; then RGNOTE="\n\nThe ReplayGain tags could not be recalculated for the split tracks (one of them may be damaged). The split itself is fine: perform a metadata volume boost on the split folder to add them."; fi
   dialog --stdout --backtitle "Semplice FLAC Splitting" --title " SuperFLAC Split Successful " --msgbox "\nSuperFLAC work has been completed!$RGNOTE" 12 80
 fi
