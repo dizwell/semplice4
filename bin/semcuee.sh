@@ -23,7 +23,12 @@ fi
 if ! [[ -z $CUESHEET ]]; then
   echo "$CUESHEET" > "$CONFDIR/tmp/tmp_cuesheet.txt"
   tput cvvis
-  "${WEZTERM_EXECUTABLE:-wezterm}" start --always-new-process -- "$EDITOR" "$CONFDIR/tmp/tmp_cuesheet.txt" 2>/dev/null    # Separate window; waits until it is closed
+  # Wider but shorter than Semplice's 103x28, in Semplice's own WezTerm settings (so the same font and spacing), as the
+  # SACD ripper's window is: whichever window is in front, part of the other still shows
+  EDITSIZE=()
+  if [[ -f $HOME/.semplice.lua ]]; then EDITSIZE+=(--config-file "$HOME/.semplice.lua"); fi
+  EDITSIZE+=(--config initial_cols=115 --config initial_rows=20)
+  "${WEZTERM_EXECUTABLE:-wezterm}" "${EDITSIZE[@]}" start --always-new-process -- "$EDITOR" "$CONFDIR/tmp/tmp_cuesheet.txt" 2>/dev/null    # Separate window; waits until it is closed
 else
   dialog --stdout --backtitle "Semplice FLAC Tagging" --title " Error! " --msgbox "\nThere is no embedded cuesheet to edit here!" 8 80
 fi
