@@ -188,7 +188,7 @@ done
 return 1
 }
 
-# On a Mac the package lists name some packages twice, as Homebrew and MacPorts know them differently (icu4c/icu,
+# On a Mac the package lists name some packages twice, as Homebrew and MacPorts know them differently (cdparanoia/libcdio-paranoia,
 # for instance), so "no such package" from one manager is expected and isn't reported as a failure
 function mac_install {
 local OUT rc
@@ -606,7 +606,7 @@ case $OSFAMILY in
     done
 
     # Define what's required
-    packages=(bc cdparanoia coreutils dialog fd flac gawk grep gsed icu4c icu libcdio-paranoia md5sha1sum wezterm)
+    packages=(bc cdparanoia coreutils dialog fd flac gawk grep gsed libcdio-paranoia md5sha1sum wezterm)
     total=${#packages[@]}
     count=0
 
@@ -634,7 +634,6 @@ case $OSFAMILY in
     
     if [[ $pkgmanager == "homebrew" ]]; then
       ln -sf "$(brew --prefix)/bin/cd-paranoia" "$(brew --prefix)/bin/cdparanoia" 2>/dev/null
-      ln -sf "$(brew --prefix icu4c)/bin/uconv" "$(brew --prefix)/bin/uconv" 2>/dev/null     # Version-free path: survives Homebrew upgrades of icu4c
     fi
 
     # Confirmation when concluded

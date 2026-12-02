@@ -18,7 +18,9 @@ awk '{ sub(/\r$/, ""); sub(/^[ \t]+/, ""); sub(/[ \t]+$/, "")
 
 # to_nfc: on macOS, converts text read from standard input into 'composed' Unicode (NFC), so
 # an accented letter is stored as one character rather than a letter plus a separate accent mark.
-# Typed text on macOS can arrive decomposed. Elsewhere, or if uconv is missing, text passes through unchanged.
+# Typed text on macOS can arrive decomposed. Uses the Perl that comes with macOS (Encode and Unicode::Normalize,
+# standard since Perl 5.8), not ICU's uconv, which mishandles Japanese kana and returns nothing for text with a bad byte.
+# Text that isn't valid UTF-8 is left exactly as it was. Elsewhere, or if Perl is missing, text passes through unchanged.
 function clean_tag {
 # A tag value as Semplice writes it: no pipes or backslashes (no classical tag needs them, and they upset tools that use
 # them as separators or escape characters, such as Giocoso's database refresh), any stray line break becomes a space, and runs of spaces become one.
@@ -28,9 +30,10 @@ while [[ $v == *"  "* ]]; do v="${v//  / }"; done                        # Any r
 printf '%s' "$v"
 }
 
+if [[ $(uname) == "Darwin" ]] && perl -MEncode -MUnicode::Normalize -e 1 2>/dev/null; then NFCPERL=1; else NFCPERL=0; fi
 function to_nfc {
-if [[ $(uname) == "Darwin" ]] && command -v uconv >/dev/null 2>&1; then
-  uconv -x any-nfc
+if [[ $NFCPERL -eq 1 ]]; then
+  perl -MEncode -MUnicode::Normalize -e 'local $/; my $in = <STDIN> // ""; my $copy = $in; my $s = eval { Encode::decode("UTF-8", $copy, Encode::FB_CROAK) }; print defined $s ? Encode::encode("UTF-8", NFC($s)) : $in;'
 else
   cat
 fi
