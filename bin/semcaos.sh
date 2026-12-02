@@ -193,6 +193,7 @@ else
   COMMENT=$(get_tag Comment "$f")
   NOTES=$(get_tag Notes "$f")
   PERFORMER=$(get_tag Performer "$f")
+  RGSOURCE=$(get_tag REPLAYGAIN_ALBUM_GAIN "$f")                        # Had this FLAC had a metadata volume boost? If so, the split tracks get one too
 
   if [[ $CUSTOMTAGS -eq 1 ]]; then
     CUSTOMTAGVALUE1=$(get_tag "$CUSTOMTAG1" "$f")
@@ -291,13 +292,25 @@ for g in split/*.flac; do
   fi
 done
 rm -f albumart; rm -f "$CUEFILE"
+
+# If the FLAC had ReplayGain tags, the split tracks need their own: the album gain would still be right, but each
+# track's gain has to be measured afresh, so the whole calculation is run on the split tracks together
+if [[ -n $RGSOURCE ]]; then
+  MESSAGE="Calculating ReplayGain for the split tracks…   "
+  metaflac --add-replay-gain split/*.flac 2>/dev/null & RGPID=$!; spinner $RGPID
+  wait $RGPID
+  if [[ $? -eq 0 ]]; then RGRESULT="done"; else RGRESULT="failed"; fi
+fi
 SPLITDONE=1                                                            # The split actually happened
 
 
 }
 
-SPLITDONE=0
+SPLITDONE=0; RGSOURCE=""; RGRESULT=""
 split_superflac
 if [[ $SPLITDONE -eq 1 ]]; then                                        # Only claim success if the split actually happened
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "SuperFLAC work has been completed!" 10 80
+  RGNOTE=""
+  if [[ $RGRESULT == "done" ]]; then RGNOTE="\n\nThe ReplayGain tags have been recalculated for the split tracks."; fi
+  if [[ $RGRESULT == "failed" ]]; then RGNOTE="\n\nThe ReplayGain tags could not be recalculated for the split tracks (one of them may be damaged). The split itself is fine: perform a metadata volume boost on the split folder to add them."; fi
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "SuperFLAC work has been completed!$RGNOTE" 10 80
 fi
