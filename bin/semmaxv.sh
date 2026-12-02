@@ -165,7 +165,7 @@ else
   if [[ -n $DAMAGEDFLAC ]]; then
     dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Metadata Volume Boost Failed! " --msgbox "\nAt least one of the FLACs in this folder appears to be damaged or corrupted, so the ReplayGain metadata could not be added:\n\n$DAMAGEDFLAC\n\nNo volume boost has been applied." 14 80
   else
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Metadata Volume Boost Failed! " --msgbox "\nThe ReplayGain metadata could not be added, so no volume boost has been applied.\n\nClick OK to return to the main program menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Metadata Volume Boost Failed! " --msgbox "\nThe ReplayGain metadata could not be added, so no volume boost has been applied.\n\nClick OK to return to the main menu." 14 80
   fi
 fi
 }
@@ -223,9 +223,9 @@ if [[ $BOOSTTYPE == "real" ]]; then
   fi
   perform_cleanup
   if [[ $BOOSTPERFORMED -eq 1 ]]; then
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "All FLACs have been volume-boosted: \n\nClick OK to return to the main program menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "All FLACs have been volume-boosted: \n\nClick OK to return to the main menu." 14 80
   elif [[ -z $BOOSTFAILED ]]; then                                     # A failure has already said so
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "No files have been modified: \n\nClick OK to return to the main program menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "No files have been modified: \n\nClick OK to return to the main menu." 14 80
   fi
   rm -f volumes.txt >/dev/null
 elif [[ $BOOSTTYPE == "metadata" ]]; then							#We will add REPLAYGAIN metadata instead of doing a physical volume boost

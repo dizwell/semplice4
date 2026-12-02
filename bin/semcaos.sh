@@ -62,12 +62,12 @@ COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
 f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
 
 if [[ $COUNTFLAC -eq 0 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There is no FLAC file in the working folder, so there is nothing to split.\n\nClick OK to return to the main program menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There is no FLAC file in the working folder, so there is nothing to split.\n\nClick OK to return to the main menu." 10 80
   return
 fi
 
 if [[ $COUNTFLAC -gt 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be only a single FLAC file present in the working folder. Semplice cannot proceed \n\nClick OK to return to the main program menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be only a single FLAC file present in the working folder. Semplice cannot proceed \n\nClick OK to return to the main menu." 10 80
   return
 fi
 
@@ -79,12 +79,12 @@ else
 fi
 
 if [[ $COUNTCUE -gt 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There is more than one .cue file in the working folder. Semplice needs at most one, so it knows which to use.\n\nClick OK to return to the main program menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There is more than one .cue file in the working folder. Semplice needs at most one, so it knows which to use.\n\nClick OK to return to the main menu." 10 80
   return
 fi
 
 if [[ $COUNTCUE -eq 0 && $EMBEDDEDCUECOUNT -eq 0 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "No cuesheet found: the FLAC has none embedded in it, and there is no .cue file in the working folder. A cuesheet is needed to know where each track starts.\n\nClick OK to return to the main program menu." 11 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "No cuesheet found: the FLAC has none embedded in it, and there is no .cue file in the working folder. A cuesheet is needed to know where each track starts.\n\nClick OK to return to the main menu." 11 80
   return
 fi
 
@@ -169,13 +169,13 @@ origfile=$(basename "$f")
 countflacs=$(ls *.flac | wc -l)
 
 if [[ $countflacs -gt 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main program menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 10 80
   return
 fi
 
 CUESHEET=$(metaflac $UTFCHARS --show-tag=CUESHEET "$f"); CUESHEET="${CUESHEET#*=}"
 if [[ -z $CUESHEET ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main program menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 10 80
   return
 else
   # Save the albumart and cuesheet

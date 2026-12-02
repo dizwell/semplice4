@@ -106,14 +106,14 @@ function cao_merge {
 COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
 # Make sure we're in a folder containing more than one FLAC first!
 if [[ $COUNTFLAC -le 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "There are insufficient FLACs in the current working folder to create a SuperFLAC. Change your working folder before trying again. \n\nClick OK to return to the main program menu." 8 80
+  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "There are insufficient FLACs in the current working folder to create a SuperFLAC. Change your working folder before trying again. \n\nClick OK to return to the main menu." 8 80
   return
 fi
 
 # Cuesheets cannot have more than 99 entries, so make sure there are
 # fewer than 99 FLACs in the working folder
 if [[ $COUNTFLAC -gt 99 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "Technical restrictions on cuesheets mean that SuperFLACs cannot be created when more than 99 'per track' FLACs exist in the same folder. \n\nClick OK to return to the main program menu." 8 80
+  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "Technical restrictions on cuesheets mean that SuperFLACs cannot be created when more than 99 'per track' FLACs exist in the same folder. \n\nClick OK to return to the main menu." 8 80
   return
 fi
 
@@ -125,7 +125,7 @@ g=$(find . -name "*.flac" | sort | head -n 1)
 ALBUM=$(get_tag Album "$g")
 
 if [[ -z $ALBUM ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "The first track in this folder has not been tagged with a composition name. \nSemplice cannot create un-named SuperFLACs. \n\nClick OK to return to the main program menu." 8 80
+  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "The first track in this folder has not been tagged with a composition name. \nSemplice cannot create un-named SuperFLACs. \n\nClick OK to return to the main menu." 8 80
   return
 fi
 
@@ -197,7 +197,7 @@ FILENAME="$SAFEALBUMNAME-superflac.flac"
 metaflac $UTFCHARS --export-picture-to="albumart.jpg" "$f" >/dev/null 2>&1
 
 if [[ -f $FILENAME ]]; then			# If the merge would produce a file with the same name as something that already exists, quit.
-  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "A file already exists with the same name that the newly-created SuperFLAC would acquire: Semplice cannot continue at this time. \n\nClick OK to return to the main program menu." 8 80
+  dialog --stdout --backtitle "Semplice FLAC Merging" --msgbox "A file already exists with the same name that the newly-created SuperFLAC would acquire: Semplice cannot continue at this time. \n\nClick OK to return to the main menu." 8 80
   return
 fi
 
