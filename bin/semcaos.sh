@@ -57,6 +57,13 @@ function split_superflac {
 # If there's no internal cuesheet, but an external one, use that
 # And if there's both internal and external cuesheets, prompt
 # -----------------------------------------------------------------------------------------
+# A FLAC that has already been split once would mix a second set of files into the same 'split' folder: refuse,
+# before anything (such as embedding an external cuesheet) is touched
+if [[ -e split ]]; then
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Split Folder Already Exists! " --msgbox "\nA 'split' sub-folder already exists in this folder, so this SuperFLAC appears to have been split once already. Semplice cannot split it again.\n\nClick OK to return to the main menu." 10 80
+  return
+fi
+
 COUNTCUE=$(ls *.cue 2>/dev/null | wc -l)
 COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
 f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
