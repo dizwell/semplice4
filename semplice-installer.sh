@@ -606,9 +606,9 @@ config.color_schemes = { [cursorname] = cursorscheme }
 config.color_scheme = cursorname
 return config
 EOF
-  # Under WSL (Linux on Windows), WezTerm needs the WebGpu front end, no Wayland switch and no title bar
+  # Under WSL (Linux on Windows), WezTerm needs the WebGpu front end and no Wayland switch (the title bar stays, so windows can be moved)
   if grep -qi microsoft /proc/version 2>/dev/null; then
-    sed -i -e '/^config.enable_wayland = false/d' -e 's/^--config.front_end = "WebGpu"/config.front_end = "WebGpu"/' -e 's/^config.window_decorations = "TITLE | RESIZE"/config.window_decorations = "RESIZE"/' "$HOME/.semplice.lua"
+    sed -i -e '/^config.enable_wayland = false/d' -e 's/^--config.front_end = "WebGpu"/config.front_end = "WebGpu"/' "$HOME/.semplice.lua"
   fi
   fi
     
