@@ -68,7 +68,7 @@ if [[ $VALID_DEVICE -eq 0 ]]; then
     CD_NOTPRESENT=$(cdparanoia -vsQ -d $OPTICAL_DEVICE 2>&1 | $GREPPROG "Unable to open disc" | wc -l)  
   fi
 else
-  dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Optical Drive Not Found! " --msgbox "The configuration file mentions a device that doesn't appear to exist. Quitting in the meantime." 8 80
+  dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Optical Drive Not Found! " --msgbox "\nThe configuration file mentions a device that doesn't appear to exist. Quitting in the meantime." 8 80
   NODEVICE=1
 fi
 
@@ -115,7 +115,7 @@ sleep 1
 
 if [[ $OSFAMILY != "MACOS" ]]; then
   while [[ $CD_NOTPRESENT -eq 1 ]]; do
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " No Audio CD! " --msgbox "No audio CD has been detected. Insert one, or Ctrl+C to quit." 8 80
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " No Audio CD! " --msgbox "\nNo audio CD has been detected. Insert one, or Ctrl+C to quit." 7 80
     CD_NOTPRESENT=$(cdparanoia -vsQ -d $OPTICAL_DEVICE 2>&1 | $GREPPROG "Unable to open disc" | wc -l)
     sleep 1
   done
@@ -295,15 +295,15 @@ cd "$CONFDIR/rip"
 RESULT=$($GREPPROG -a '^RESULT:' ripaccuracy.txt | tail -1)
 case "$RESULT" in
   "RESULT: MATCH "*)
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Rip Verification " --msgbox "This rip appears good: every track matches the AccurateRip database (lowest confidence = ${RESULT##* })." 8 80 ;;
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Rip Verification " --msgbox "\nThis rip appears good: every track matches the AccurateRip database (lowest confidence = ${RESULT##* })." 8 80 ;;
   "RESULT: PARTIAL "*)
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Partial Match " --msgbox "Only ${RESULT##* } tracks match the AccurateRip database. Please review $CONFDIR/rip/ripaccuracy.txt to see which." 8 80 ;;
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " Partial Match " --msgbox "\nOnly ${RESULT##* } tracks match the AccurateRip database. Please review $CONFDIR/rip/ripaccuracy.txt to see which." 8 80 ;;
   "RESULT: NOMATCH")
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " No Match! " --msgbox "This CD is in the AccurateRip database, but none of its tracks match. The rip may contain errors, or the drive's read offset may be wrong. See $CONFDIR/rip/ripaccuracy.txt." 9 80 ;;
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " No Match! " --msgbox "\nThis CD is in the AccurateRip database, but none of its tracks match. The rip may contain errors, or the drive's read offset may be wrong. See $CONFDIR/rip/ripaccuracy.txt." 9 80 ;;
   "RESULT: NOTINDB")
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " CD Not in Database " --msgbox "This CD is NOT in the AccurateRip database, so no confidence can be given to the rip (but it's probably OK)." 8 80 ;;
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " CD Not in Database " --msgbox "\nThis CD is NOT in the AccurateRip database, so no confidence can be given to the rip (but it's probably OK)." 8 80 ;;
   *)
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " AccurateRip Check Failed! " --msgbox "The AccurateRip check could not be done: ${RESULT#RESULT: ERROR }" 8 80 ;;
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " AccurateRip Check Failed! " --msgbox "\nThe AccurateRip check could not be done: ${RESULT#RESULT: ERROR }" 8 80 ;;
 esac
 rm -f "$CONFDIR/rip"/*.wav 2>/dev/null
 }
@@ -361,7 +361,7 @@ if [[ $NODEVICE -eq 0 && $RIPCANCELLED -eq 0 ]]; then
       fi
     fi
   else
-    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " AccurateRip Checker Missing! " --msgbox "Semplice's AccurateRip checker (semarv) is missing for this computer, so this rip cannot be verified in the AccurateRip database." 8 80
+    dialog --stdout --backtitle "Semplice Audio CD Ripping" --title " AccurateRip Checker Missing! " --msgbox "\nSemplice's AccurateRip checker (semarv) is missing for this computer, so this rip cannot be verified in the AccurateRip database." 8 80
   fi
   rm -f "$CONFDIR/rip"/*.wav 2>/dev/null
   if [[ $OSFAMILY != "MACOS" ]]; then eject $OPTICAL_DEVICE; fi        # macOS ejects with drutil, below

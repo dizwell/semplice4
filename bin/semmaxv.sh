@@ -223,9 +223,9 @@ if [[ $BOOSTTYPE == "real" ]]; then
   fi
   perform_cleanup
   if [[ $BOOSTPERFORMED -eq 1 ]]; then
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Volume Boost Applied " --msgbox "All FLACs have been volume-boosted: \n\nClick OK to return to the main menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Volume Boost Applied " --msgbox "\nAll FLACs have been volume-boosted: \n\nClick OK to return to the main menu." 9 80
   elif [[ -z $BOOSTFAILED ]]; then                                     # A failure has already said so
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Volume Boost Cancelled " --msgbox "No files have been modified: \n\nClick OK to return to the main menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Volume Boost Cancelled " --msgbox "\nNo files have been modified: \n\nClick OK to return to the main menu." 9 80
   fi
   rm -f volumes.txt >/dev/null
 elif [[ $BOOSTTYPE == "metadata" ]]; then							#We will add REPLAYGAIN metadata instead of doing a physical volume boost

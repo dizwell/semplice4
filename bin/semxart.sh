@@ -34,7 +34,7 @@ if ! [[ -z $f ]]; then
       IFS=$OLDIFS
     fi
   else
-    dialog --stdout --backtitle "Semplice FLAC Tagging" --title " No Album Art Found! " --msgbox "No album artwork is present in the first FLAC of the current folder, so nothing can be extracted." 8 80
+    dialog --stdout --backtitle "Semplice FLAC Tagging" --title " No Album Art Found! " --msgbox "\nNo album artwork is present in the first FLAC of the current folder, so nothing can be extracted." 8 80
   fi
 fi
 }
