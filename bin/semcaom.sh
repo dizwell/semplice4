@@ -103,20 +103,6 @@ done
 }
 
 function cao_merge {
-COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
-# Make sure we're in a folder containing more than one FLAC first!
-if [[ $COUNTFLAC -le 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Merging" --title " Insufficient FLACs! " --msgbox "\nThere are insufficient FLACs in the current working folder to create a SuperFLAC. Change your working folder before trying again. \n\nClick OK to return to the main menu." 10 80
-  return
-fi
-
-# Cuesheets cannot have more than 99 entries, so make sure there are
-# fewer than 99 FLACs in the working folder
-if [[ $COUNTFLAC -gt 99 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Merging" --title " Too Many FLACs! " --msgbox "\nTechnical restrictions on cuesheets mean that SuperFLACs cannot be created when more than 99 'per track' FLACs exist in the same folder. \n\nClick OK to return to the main menu." 10 80
-  return
-fi
-
 # Check to see first FLAC has metadata for album, otherwise we can't proceed, because
 # we can't create a new file with no name, and the merge proces always creates a SuperFLAC
 # with a name matching 'album' name. So 'ALBUM' is required at a minimum to be not null.
@@ -408,8 +394,16 @@ tput cvvis
 }
 
 unset track_durations
-axiom_check
-if [[ $AXIOM_ERRORS -eq 0 ]]; then
-  cao_merge
-  source "$CONFDIR/bin/semclean.sh"
+MERGEOK=0
+# Count the FLACs first: a folder that can't be merged is turned away before its tags are checked
+COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
+if [[ $COUNTFLAC -le 1 ]]; then
+  dialog --stdout --backtitle "Semplice FLAC Merging" --title " Insufficient FLACs! " --msgbox "\nThere are insufficient FLACs in the current working folder to create a SuperFLAC. Change your working folder before trying again. \n\nClick OK to return to the main menu." 10 80
+elif [[ $COUNTFLAC -gt 99 ]]; then                                        # Cuesheets cannot have more than 99 entries
+  dialog --stdout --backtitle "Semplice FLAC Merging" --title " Too Many FLACs! " --msgbox "\nTechnical restrictions on cuesheets mean that SuperFLACs cannot be created when more than 99 'per track' FLACs exist in the same folder. \n\nClick OK to return to the main menu." 10 80
+else
+  axiom_check
+  if [[ $AXIOM_ERRORS -eq 0 ]]; then cao_merge; fi
+  # Clean only when a SuperFLAC was actually created: a refused or failed merge leaves the folder exactly as it was
+  if [[ $MERGEOK -eq 1 ]]; then source "$CONFDIR/bin/semclean.sh"; fi
 fi
