@@ -502,6 +502,20 @@ if [[ "$response" == [Yy]* ]]; then
   sudo rm -f "$BINDIR/semplice4.sh" "$BINDIR/semplice" 2>/dev/null
   sudo ln -s "$NEWCONF/semplice4.sh" "$BINDIR/semplice4.sh"
   sudo ln -s "$NEWCONF/semplice4.sh" "$BINDIR/semplice"
+  # Under WSL (Linux on Windows), 'semplice' opens the program in its own WezTerm window, with its WezTerm settings, and hands
+  # the prompt straight back. 'semplice4.sh' still runs it in the current terminal (Windows Terminal, for example)
+  if grep -qi microsoft /proc/version 2>/dev/null; then
+    sudo rm -f "$BINDIR/semplice"
+    sudo tee "$BINDIR/semplice" >/dev/null << 'EOF'
+#!/usr/bin/env bash
+if command -v wezterm >/dev/null 2>&1; then
+  nohup wezterm --config-file "$HOME/.semplice.lua" start --class semplice -- semplice4.sh "$@" >/dev/null 2>&1 &
+else
+  exec semplice4.sh "$@"
+fi
+EOF
+    sudo chmod +x "$BINDIR/semplice"
+  fi
 
   
   # 4. Call semoscheck.sh and get packages installed
