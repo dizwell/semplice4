@@ -110,7 +110,7 @@ if [[ $? -eq 0 ]]; then
     echo "OPTICAL_OFFSET=$1" >> "$CONFFILE"
   fi
   OPTICAL_OFFSET=$1
-  dialog --backtitle "$KD_TITLE" --msgbox "\nThe read offset $shown has been saved." 8 60
+  dialog --backtitle "$KD_TITLE" --title " Saving Read Offset " --msgbox "\nThe read offset $shown has been saved." 8 60
 fi
 rm -f "$KD_VOTES"                                                      # Done with this drive's votes either way
 }
@@ -118,7 +118,7 @@ rm -f "$KD_VOTES"                                                      # Done wi
 # Actual Program Code to do stuff starts here...
 # ==============================================================================================
 if ! [[ -x $SEMARV ]]; then
-  dialog --backtitle "$KD_TITLE" --msgbox "\nSemplice's AccurateRip program (semarv) isn't available for this computer, so AccurateRip can't be configured." 9 80
+  dialog --backtitle "$KD_TITLE" --title " AccurateRip Checker Missing! " --msgbox "\nSemplice's AccurateRip program (semarv) isn't available for this computer, so AccurateRip can't be configured." 9 80
   return
 fi
 
@@ -126,7 +126,7 @@ KD_MSG=""
 if ! kd_find_drive; then
   kd_ask_for_disc "" || return
   if ! kd_wait_for_disc; then
-    dialog --backtitle "$KD_TITLE" --msgbox "\nNo disc could be read in the optical drive. Please try again." 8 70
+    dialog --backtitle "$KD_TITLE" --title " No Disc Detected! " --msgbox "\nNo disc could be read in the optical drive. Please try again." 8 70
     return
   fi
 fi
@@ -187,7 +187,7 @@ while true; do
   kd_eject
   kd_ask_for_disc "$KD_MSG" another || return
   if ! kd_wait_for_disc; then
-    dialog --backtitle "$KD_TITLE" --msgbox "\nNo disc could be read in the optical drive. The discs tried so far are remembered for next time." 9 70
+    dialog --backtitle "$KD_TITLE" --title " No Disc Detected! " --msgbox "\nNo disc could be read in the optical drive. The discs tried so far are remembered for next time." 9 70
     return
   fi
 done

@@ -52,10 +52,10 @@ if (( $(echo "scale=4; $CANDIDATE_BOOST > 8.0" | bc -l) )); then CANDIDATE_BOOST
 
 if [[ -z $CANDIDATE_BOOST ]]; then
   BOOSTPERFORMED=0; CANBEBOOSTED=0
-  dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "\\nNo files can be volume boosted." 14 80
+  dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Nothing to Boost! " --msgbox "\\nNo files can be volume boosted." 14 80
 elif (( $(echo "scale=4; $CANDIDATE_BOOST <= 0.5" | bc -l) )); then
   BOOSTPERFORMED=0; CANBEBOOSTED=0
-  dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "\\nNo significant volume boost can be applied to this set of files." 14 80
+  dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " No Volume Boost Possible " --msgbox "\\nNo significant volume boost can be applied to this set of files." 14 80
 elif (( $(echo "scale=4; $CANDIDATE_BOOST > 0.5" | bc -l) )); then
   CANDIDATE_BOOST=$(echo "scale=4; $CANDIDATE_BOOST-0.5" | bc)                           # Knocking off ½dB from the adjustment, just to be certain we don't propose to distort
   if (( $(echo "scale=4; $CANDIDATE_BOOST < 1" | bc -l) )); then
@@ -223,9 +223,9 @@ if [[ $BOOSTTYPE == "real" ]]; then
   fi
   perform_cleanup
   if [[ $BOOSTPERFORMED -eq 1 ]]; then
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "All FLACs have been volume-boosted: \n\nClick OK to return to the main menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Volume Boost Applied " --msgbox "All FLACs have been volume-boosted: \n\nClick OK to return to the main menu." 14 80
   elif [[ -z $BOOSTFAILED ]]; then                                     # A failure has already said so
-    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --msgbox "No files have been modified: \n\nClick OK to return to the main menu." 14 80
+    dialog --stdout --backtitle "Semplice FLAC Volume Boosting" --title " Volume Boost Cancelled " --msgbox "No files have been modified: \n\nClick OK to return to the main menu." 14 80
   fi
   rm -f volumes.txt >/dev/null
 elif [[ $BOOSTTYPE == "metadata" ]]; then							#We will add REPLAYGAIN metadata instead of doing a physical volume boost

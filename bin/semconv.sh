@@ -61,7 +61,7 @@ if [[ $DSFCOUNT -gt 0 ]]; then SOURCELIST+=("DSF" "DSF - High resolution lossles
 function prompt_source {
 type_count
 if [[ $INPUTFORMAT == "DONE" ]]; then return; fi
-SOURCECODEC=$(dialog --no-tags --backtitle "Semplice Audio Conversion" --radiolist "Pick the SOURCE audio format" 10 80 0 "${SOURCELIST[@]}"  3>&1 1>&2 2>&3 3>&- )
+SOURCECODEC=$(dialog --no-tags --backtitle "Semplice Audio Conversion" --title " Source Format Selection " --radiolist "Pick the SOURCE audio format" 10 80 0 "${SOURCELIST[@]}"  3>&1 1>&2 2>&3 3>&- )
 
 exitStatus=$?
 if [[ $exitStatus -eq 1 || $exitStatus -eq 255 ]]; then        # They've pressed Cancel or ESC
@@ -85,7 +85,7 @@ esac
 }
 
 function prompt_output {
-options=(--no-tags --backtitle "Semplice Audio Conversion" --radiolist "Pick the OUTPUT audio format" 10 80 0)
+options=(--no-tags --backtitle "Semplice Audio Conversion" --title " Target Format Selection " --radiolist "Pick the OUTPUT audio format" 10 80 0)
 if [[ $INPUTFORMAT == "ISO" || $INPUTFORMAT == "DSF" ]]; then
   SINKS=("FLAC" "Standard FLAC (44.1kHz, 16-bit)" "HIRES" "Hi-res FLAC (88.2kHz, 24-bit)" "XHIRES" "Super Hi-res FLAC (176.4kHz, 24-bit)" "AIFF" "AIFF")
   SINKCODEC=$(dialog "${options[@]}" \
@@ -229,7 +229,7 @@ esac
 if [[ $INPUTFORMAT == "ISO" ]]; then
   # SACDEXTRACT is sacd_extract-<macos|linux>-<arm64|x86_64>, set by semoscheck.sh
   if [[ ! -x $SACDEXTRACT ]]; then
-    dialog --stdout --backtitle "Semplice Audio Conversion" --msgbox "\nSemplice's SACD program for this computer could not be found, so SACD ISOs cannot be converted." 8 80
+    dialog --stdout --backtitle "Semplice Audio Conversion" --title " SACD Program Missing! " --msgbox "\nSemplice's SACD program for this computer could not be found, so SACD ISOs cannot be converted." 8 80
     return
   fi
   MESSAGE="Splitting the ISO. Please wait…  "

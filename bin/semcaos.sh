@@ -69,12 +69,12 @@ COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
 f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
 
 if [[ $COUNTFLAC -eq 0 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There is no FLAC file in the working folder, so there is nothing to split.\n\nClick OK to return to the main menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " No FLAC to Split! " --msgbox "There is no FLAC file in the working folder, so there is nothing to split.\n\nClick OK to return to the main menu." 10 80
   return
 fi
 
 if [[ $COUNTFLAC -gt 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be only a single FLAC file present in the working folder. Semplice cannot proceed \n\nClick OK to return to the main menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Too Many FLACs! " --msgbox "There needs to be only a single FLAC file present in the working folder. Semplice cannot proceed \n\nClick OK to return to the main menu." 10 80
   return
 fi
 
@@ -86,12 +86,12 @@ else
 fi
 
 if [[ $COUNTCUE -gt 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There is more than one .cue file in the working folder. Semplice needs at most one, so it knows which to use.\n\nClick OK to return to the main menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Too Many Cuesheets! " --msgbox "There is more than one .cue file in the working folder. Semplice needs at most one, so it knows which to use.\n\nClick OK to return to the main menu." 10 80
   return
 fi
 
 if [[ $COUNTCUE -eq 0 && $EMBEDDEDCUECOUNT -eq 0 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "No cuesheet found: the FLAC has none embedded in it, and there is no .cue file in the working folder. A cuesheet is needed to know where each track starts.\n\nClick OK to return to the main menu." 11 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " No Cuesheet Found! " --msgbox "No cuesheet found: the FLAC has none embedded in it, and there is no .cue file in the working folder. A cuesheet is needed to know where each track starts.\n\nClick OK to return to the main menu." 11 80
   return
 fi
 
@@ -153,7 +153,7 @@ CUESHEET=$(metaflac $UTFCHARS --show-tag=Cuesheet "$f"); CUESHEET="${CUESHEET#*=
 if [[ ! -z "$CUESHEET" ]]; then
   cao_split
 else
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "Semplice has been unable to parse the external cuesheet correctly. Please check it for line endings, syntax errors or foreign characters and correct any issues with those before re-trying." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Cuesheet Unreadable! " --msgbox "Semplice has been unable to parse the external cuesheet correctly. Please check it for line endings, syntax errors or foreign characters and correct any issues with those before re-trying." 10 80
   return
 fi
 }
@@ -168,7 +168,7 @@ TrackEnds=()
 # -----------------------------------------------------------------------------------------
 f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
 if [[ -z $f ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There are no FLAC files in this folder that can be split!" 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " No FLAC to Split! " --msgbox "There are no FLAC files in this folder that can be split!" 10 80
   return
 fi
 
@@ -176,13 +176,13 @@ origfile=$(basename "$f")
 countflacs=$(ls *.flac | wc -l)
 
 if [[ $countflacs -gt 1 ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Cannot Split! " --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 10 80
   return
 fi
 
 CUESHEET=$(metaflac $UTFCHARS --show-tag=CUESHEET "$f"); CUESHEET="${CUESHEET#*=}"
 if [[ -z $CUESHEET ]]; then
-  dialog --stdout --backtitle "Semplice FLAC Splitting" --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 10 80
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Cannot Split! " --msgbox "There needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 10 80
   return
 else
   # Save the albumart and cuesheet
@@ -303,7 +303,7 @@ rm -f albumart; rm -f "$CUEFILE"
 # If the FLAC had ReplayGain tags, the split tracks need their own: the album gain would still be right, but each
 # track's gain has to be measured afresh, so the whole calculation is run on the split tracks together
 if [[ -n $RGSOURCE ]]; then
-  MESSAGE="Calculating ReplayGain for the split tracks…   "
+  MESSAGE="Calculating ReplayGain for the split FLACs…   "
   metaflac --add-replay-gain split/*.flac 2>/dev/null & RGPID=$!; spinner $RGPID
   wait $RGPID
   if [[ $? -eq 0 ]]; then RGRESULT="done"; else RGRESULT="failed"; fi
@@ -318,6 +318,6 @@ split_superflac
 if [[ $SPLITDONE -eq 1 ]]; then                                        # Only claim success if the split actually happened
   RGNOTE=""
   if [[ $RGRESULT == "done" ]]; then RGNOTE="\n\nReplayGain tags have been recalculated for all split FLACs."; fi
-  if [[ $RGRESULT == "failed" ]]; then RGNOTE="\n\nThe ReplayGain tags could not be recalculated for the split tracks (one of them may be damaged). The split itself is fine: perform a metadata volume boost on the split folder to add them."; fi
+  if [[ $RGRESULT == "failed" ]]; then RGNOTE="\n\nThe ReplayGain tags could not be recalculated for the split FLACs (one of them may be damaged). The split itself is fine: perform a metadata volume boost on the split folder to add them."; fi
   dialog --stdout --backtitle "Semplice FLAC Splitting" --title " SuperFLAC Split Successful " --msgbox "\nSuperFLAC work has been completed!$RGNOTE" 12 80
 fi

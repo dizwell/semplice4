@@ -26,7 +26,7 @@ if [[ -z $DEVLIST ]]; then                                                 # No 
   return
 fi
 
-device_name=$(dialog --backtitle "Semplice Audio CD Ripping" --radiolist "Pick the optical device you want to use:" 15 90 0 $DEVLIST 3>&1 1>&2 2>&3 3>&- )
+device_name=$(dialog --backtitle "Semplice Audio CD Ripping" --title " Choose Optical Drive " --radiolist "Pick the optical device you want to use:" 15 90 0 $DEVLIST 3>&1 1>&2 2>&3 3>&- )
 exitStatus=$?
 
 # Only change the drive if one was actually chosen: Cancel, Esc, or OK with nothing selected leave it as it was.

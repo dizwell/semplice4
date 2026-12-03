@@ -134,7 +134,7 @@ elif [[ $1 == "audio" ]]; then
     2 ) source "$CONFDIR/bin/semconv.sh"; { MENUNEXT=audio; break; };;
     3 ) source "$CONFDIR/bin/semspec.sh"; { MENUNEXT=audio; break; };;
     4 ) metaflac --remove-replay-gain *.flac 2>/dev/null
-        dialog --stdout --backtitle "Semplice FLAC Volume Un-Boosting" --msgbox "All FLACs have had their metadata volume-boosting tags removed: \n\nClick OK to return to the main menu." 8 80
+        dialog --stdout --backtitle "Semplice FLAC Volume Un-Boosting" --title " ReplayGain Tags Removed " --msgbox "All FLACs have had their metadata volume-boosting tags removed: \n\nClick OK to return to the main menu." 8 80
         { MENUNEXT=audio; break; };;
     W|w ) source "$CONFDIR/bin/semdir.sh"; cd "$WORKINGDIR"; { MENUNEXT=audio; break; };;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
@@ -298,7 +298,7 @@ elif [[ $1 == "misc" ]]; then
           dialog --backtitle "Semplice GPL v2 Software Licence" --title " Text of the GPLv2 Licence " --ok-label "OK" --extra-button --extra-label "Cancel" --textbox "$CONFDIR/tmp/licensewrapped.txt" 20 95
         else
           rm -f "$CONFDIR/tmp/license.txt"
-          dialog --backtitle "Semplice GPL v2 Software Licence" --msgbox "\nThe licence text could not be downloaded. Please check your internet connection and try again." 9 70
+          dialog --backtitle "Semplice GPL v2 Software Licence" --title " Licence Download Failed! " --msgbox "\nThe licence text could not be downloaded. Please check your internet connection and try again." 9 70
         fi
         { MENUNEXT=misc; break; } ;;
     3 ) source "$CONFDIR/bin/semcolour.sh"; { MENUNEXT=misc; break; };;

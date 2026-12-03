@@ -51,7 +51,7 @@ if [[ $exitStatus -eq 1 || $exitStatus -eq 255 ]]; then                         
 elif [[ "${ARTFILE^^}" == *"JPG"* || "${ARTFILE^^}" == *"JPEG"* || "${ARTFILE^^}" == *"PNG"* ]]; then
   GOODART=1
 else
-  dialog --stdout --backtitle "Semplice FLAC Tagging" --msgbox "Embedded album art needs to be supplied in JPG or PNG format only!" 8 80
+  dialog --stdout --backtitle "Semplice FLAC Tagging" --title " Unsupported Image Format! " --msgbox "Embedded album art needs to be supplied in JPG or PNG format only!" 8 80
 fi
 }
 
