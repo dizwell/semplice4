@@ -599,8 +599,11 @@ local cursorscheme = schemes[config.color_scheme]
 cursorscheme.cursor_bg = '#E07D13'
 cursorscheme.cursor_border = '#E07D13'
 cursorscheme.cursor_fg = 'black'
-config.color_schemes = { ['Semplice'] = cursorscheme }
-config.color_scheme = 'Semplice'
+-- The scheme is named through a variable: saving the configuration rewrites every config.color_scheme = '...' line
+-- with the chosen theme, and a quoted name here would be overwritten, switching the orange cursor off again
+local cursorname = 'Semplice'
+config.color_schemes = { [cursorname] = cursorscheme }
+config.color_scheme = cursorname
 return config
 EOF
   # Under WSL (Linux on Windows), WezTerm needs the WebGpu front end, no Wayland switch and no title bar
