@@ -237,7 +237,7 @@ case $OSFAMILY in
     sudo xbps-install -Sfy dialog > /dev/null 2>&1
 
     # Define what's required    
-    packages=(bc cdparanoia coreutils dialog flac fd wezterm xdg-utils)
+    packages=(bc cdparanoia coreutils dialog flac fd mesa-dri wezterm xdg-utils)
     total=${#packages[@]}
     count=0
 
