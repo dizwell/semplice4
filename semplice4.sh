@@ -4,10 +4,10 @@
 # tagging, volume-boosting and merging into single-file, multi-track SuperFLACs.
 #
 # Full documentation available at:
-# https://absolutelybaching.com/semplice-version-2-the-user-manual/
+# https://bbritten.com/softwares/semplice/semplice
 #
 # Copyright © H. Rogers 2019-2026
-# Version 4.00 - release date not yet set (??)
+# Version 4.00 - December 7th, 2026 (?)
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -49,7 +49,12 @@
 # 2.13  Multiple bug-fixes and macOS accommodations                    30.03.26
 # 2.14  Multiple bug-fixes. Better checks for software compilation
 #       success. Support for WezTerm themes. Deprecation of Nobara &
-#       Gecko. Added support for Void Linux                            30.06.26(??)
+#       Gecko. Added support for Void Linux                            30.06.26 (ultimately not released)
+#       ** Version Jump to 4.00 at this point **
+# 4.00  Major re-write: new installer, distributed from GitHub, with
+#       stable and beta releases. Built-in AccurateRip checking and
+#       SACD ripping on all platforms; self-contained helper programs;
+#       leaner dependencies; many bug-fixes and enhancements           07.12.26
 # ==============================================================================================================
 echo -ne "\033]0;Semplice: The Digital Music Manager\007"
 CONFDIR="$HOME/.local/share/semplice4"  OLDIFS=$IFS
