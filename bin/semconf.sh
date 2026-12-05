@@ -50,7 +50,7 @@ if [[ -f "$CONFFILE" ]]; then
   conflogosize=$(cat "$CONFFILE" | $GREPPROG -i LOGOSIZE= | awk -F= '{print $2}'); if [[ -z $conflogosize ]]; then conflogosize=110; elif [[ $conflogosize == *"x"* ]]; then conflogosize=$(echo "$conflogosize" | awk -Fx '{print $1}'); fi
   conflogopos=$(cat "$CONFFILE" | $GREPPROG -i LOGOPOS= | awk -F= '{print $2}'); if [[ -z $conflogopos ]]; then conflogopos=0; fi
   confweztheme=$(cat "$CONFFILE" | $GREPPROG -i WEZTHEME= | awk -F= '{print $2}' | tr -d '"'); if [[ -z $confweztheme ]]; then confweztheme="Galaxy"; fi
-  confwezfntsz=$(cat "$CONFFILE" | $GREPPROG -i WEZFNTSZ= | awk -F= '{print $2}'); if [[ -z $confwezfntsz ]]; then confwezfntsz=12; fi
+  confwezfntsz=$(cat "$CONFFILE" | $GREPPROG -i WEZFNTSZ= | awk -F= '{print $2}'); if [[ -z $confwezfntsz ]]; then confwezfntsz=13; fi
   confdiatheme=$(cat "$CONFFILE" | $GREPPROG -i DIATHEME= | awk -F= '{print $2}' | tr -d '"'); if [[ -z $confdiatheme ]]; then confdiatheme="standard"; fi
 fi
 
@@ -186,9 +186,9 @@ CONFLOGOPOS="${miscparams[2]}"
 CONFWEZTHEME="${miscparams[3]}"
   if [[ -z $CONFWEZTHEME ]]; then CONFWEZTHEME="Galaxy"; fi
 CONFWEZFNTSZ="${miscparams[4]}"
-  if ! [[ $CONFWEZFNTSZ =~ ^[0-9]+$ ]]; then CONFWEZFNTSZ=12; fi
-  if [[ $CONFWEZFNTSZ -gt 32 ]]; then CONFWEZFNTSZ=12; fi
-  if [[ $CONFWEZFNTSZ -lt 8 ]]; then CONFWEZFNTSZ=12; fi
+  if ! [[ $CONFWEZFNTSZ =~ ^[0-9]+$ ]]; then CONFWEZFNTSZ=13; fi
+  if [[ $CONFWEZFNTSZ -gt 32 ]]; then CONFWEZFNTSZ=13; fi
+  if [[ $CONFWEZFNTSZ -lt 8 ]]; then CONFWEZFNTSZ=13; fi
 CONFDIATHEME="${miscparams[5]}"
 
 # Make sure CONFDIATHEME is one of standard, red, green, yellow or magenta. If not, it's standard

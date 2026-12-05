@@ -215,7 +215,7 @@ ARTSIZE=380
 LOGOSIZE=110
 LOGOPOS=0
 WEZTHEME=\"Galaxy\"
-WEZFNTSZ=12
+WEZFNTSZ=13
 DIATHEME=\"standard\"
 " > "$CONFDIR/txt/semplice.conf"
   chmod 775 "$CONFDIR/txt/semplice.conf"
