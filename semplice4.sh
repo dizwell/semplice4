@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Semplice is a FLAC and digital music manager, supporting the entire life-cycle
-# of digitial music files, from first creation via ripping from physical media, to
+# of digital music files, from first creation via ripping from physical media, to
 # tagging, volume-boosting and merging into single-file, multi-track SuperFLACs.
 #
 # Full documentation available at:
