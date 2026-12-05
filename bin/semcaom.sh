@@ -142,7 +142,7 @@ for f in *.flac; do
 
   DISPLAYLENGTH="$(printf "%02d" $PLAYMINS):$PLAYSECS:$PLAYFRAC"         # Cuesheet times are mm:ss:ff, minutes zero-padded
   track_lengths+=("$DISPLAYLENGTH")
-  echo "$f" >> "/$CONFDIR/tmp/cao-files.txt"
+  echo "$f" >> "$CONFDIR/tmp/cao-files.txt"
 done
 
 # Get metadata from first FLAC file in folder
@@ -357,9 +357,9 @@ rm "cuesheet.cue"
 
 # Offer to delete the individual FLAC files, leaving only the SuperFLAC
 # ------------------------------------------------------------------------------------------
-rm -rf "/$CONFDIR/tmp/cao-files.txt"
-{ echo; find . -maxdepth 1 -type f -name '*.flac' ! -name '*superflac*' | sort; } > "/$CONFDIR/tmp/cao-files.txt"     # The leading blank line separates the box title from the list
-$SEDPROG -i 's/.\///g' "/$CONFDIR/tmp/cao-files.txt"     # Bit of trimming to remove leading periods and slashes.
+rm -rf "$CONFDIR/tmp/cao-files.txt"
+{ echo; find . -maxdepth 1 -type f -name '*.flac' ! -name '*superflac*' | sort; } > "$CONFDIR/tmp/cao-files.txt"     # The leading blank line separates the box title from the list
+$SEDPROG -i 's/.\///g' "$CONFDIR/tmp/cao-files.txt"     # Bit of trimming to remove leading periods and slashes.
 
 if [[ $MERGEOK -eq 0 ]]; then                                                  # The merge failed: keep the tracks and remove the faulty SuperFLAC
   rm -f "$MERGEDFILE"
@@ -388,7 +388,7 @@ if [[ $MERGEOK -eq 1 ]]; then
   fi
 fi
 
-rm -rf "/$CONFDIR/cao-files.txt"
+rm -rf "$CONFDIR/tmp/cao-files.txt"
 
 tput cvvis
 }
