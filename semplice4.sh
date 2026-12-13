@@ -7,7 +7,7 @@
 # https://bbritten.com/softwares/semplice/semplice
 #
 # Copyright © H. Rogers 2019-2026
-# Version 4.00 - December 7th, 2026 (?)
+# Version 4.01 - December 13th, 2026 (?)
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -55,6 +55,9 @@
 #       stable and beta releases. Built-in AccurateRip checking and
 #       SACD ripping on all platforms; self-contained helper programs;
 #       leaner dependencies; many bug-fixes and enhancements           07.12.26
+# 4.01  Bugfix: Linux helper programs (ffmpeg, ffprobe, magick,
+#       img2sixel) rebuilt so they run on RHEL 9 and later and on
+#       all 64-bit ARM Linux systems                                   13.12.26
 # ==============================================================================================================
 echo -ne "\033]0;Semplice: The Digital Music Manager\007"
 CONFDIR="$HOME/.local/share/semplice4"  OLDIFS=$IFS
@@ -67,7 +70,7 @@ if [[ -n $DIALOGDATE && $DIALOGDATE -lt 20210601 ]]; then PICKHEIGHT=18; else PI
 if [[ ! -d $PWD ]]; then cd "$HOME" 2>/dev/null || exit 1; fi
 PROGFILE="${BASH_SOURCE[0]}"                      # This script's own path (a symlink such as /usr/local/bin/semplice is fine)
 if ! sed -n '10p' "$PROGFILE" | grep -q '?'; then
-  PROGBETA="no"; PROGVERSION="4.00"
+  PROGBETA="no"; PROGVERSION="4.01"
 else
   PROGBETA="yes"
   # A beta install adds the date (UTC, as YYMMDD) of the GitHub commit it holds, so two beta installs can be told apart: a git clone
@@ -77,7 +80,7 @@ else
   else
     BETADATE=$(grep -m1 '^INSTDATE=' "$CONFDIR/txt/installedversion.txt" 2>/dev/null | sed 's/^INSTDATE="..\(..\)-\(..\)-\(..\).*/\1\2\3/')
   fi
-  if [[ $BETADATE =~ ^[0-9]{6}$ ]]; then PROGVERSION="4.00-$BETADATE"; else PROGVERSION="4.00-beta"; fi
+  if [[ $BETADATE =~ ^[0-9]{6}$ ]]; then PROGVERSION="4.01-$BETADATE"; else PROGVERSION="4.01-beta"; fi
 fi
 mkdir -p "$CONFDIR" "$CONFDIR/txt" "$CONFDIR/bin" "$CONFDIR/tmp" "$CONFDIR/art" "$CONFDIR/rip" 2>/dev/null	   # Create a folder structure, if it doesn't already exist (and suppress errors if it does!)
 
