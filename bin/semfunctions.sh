@@ -69,7 +69,7 @@ function warn_corrupt {
 local LIST="$CONFDIR/tmp/corruptflacs.txt" FILE MSG
 if [[ -s $LIST ]]; then
   FILE=$(head -n 1 "$LIST")                      # Only the first damaged file is named
-  if [[ $(find . -maxdepth 1 -type f -name "*.flac" | wc -l) -gt 1 ]]; then
+  if [[ $(find . -maxdepth 1 -type f -name "*.flac" ! -name '._*' | wc -l) -gt 1 ]]; then
     MSG="Corruption has definitely been detected in this file, but it may be present in other FLACs in this folder. Please restore from backup before re-checking the files."
   else
     MSG="Corruption has definitely been detected in this file. Please restore from backup before re-checking the file."

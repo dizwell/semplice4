@@ -127,7 +127,7 @@ PRESERVETAG=()
 # ffmpeg will go on to mangle if given a chance
 # -----------------------------------------------------------------------------
 if [[ $INPUTFORMAT == "FLAC" ]]; then
-  f=$(find "$(pwd)" -name "*.flac" | sort | head -n 1)						# The first FLAC found will be the source of truth
+  f=$(find "$(pwd)" -name "*.flac" ! -name '._*' | sort | head -n 1)						# The first FLAC found will be the source of truth
   COMMENT=$(get_tag Comment "$f")
   DESCRIPTION=$(get_tag Description "$f")
 fi

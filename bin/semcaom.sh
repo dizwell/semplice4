@@ -107,7 +107,7 @@ function cao_merge {
 # we can't create a new file with no name, and the merge proces always creates a SuperFLAC
 # with a name matching 'album' name. So 'ALBUM' is required at a minimum to be not null.
 # ------------------------------------------------------------------------------------------
-g=$(find . -name "*.flac" | sort | head -n 1)
+g=$(find . -name "*.flac" ! -name '._*' | sort | head -n 1)
 ALBUM=$(get_tag Album "$g")
 
 if [[ -z $ALBUM ]]; then
@@ -147,7 +147,7 @@ done
 
 # Get metadata from first FLAC file in folder
 # ------------------------------------------------------------------------------------------
-f=$(find "$(pwd)" -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -name "*.flac" ! -name '._*' | sort | head -n 1)
 COMPOSER=$(get_tag Artist "$f")
 ARTIST=$(get_tag Artist "$f")
 YEAR=$(get_tag Date "$f")
@@ -358,7 +358,7 @@ rm "cuesheet.cue"
 # Offer to delete the individual FLAC files, leaving only the SuperFLAC
 # ------------------------------------------------------------------------------------------
 rm -rf "$CONFDIR/tmp/cao-files.txt"
-{ echo; find . -maxdepth 1 -type f -name '*.flac' ! -name '*superflac*' | sort; } > "$CONFDIR/tmp/cao-files.txt"     # The leading blank line separates the box title from the list
+{ echo; find . -maxdepth 1 -type f -name '*.flac' ! -name '._*' ! -name '*superflac*' | sort; } > "$CONFDIR/tmp/cao-files.txt"     # The leading blank line separates the box title from the list
 $SEDPROG -i 's/.\///g' "$CONFDIR/tmp/cao-files.txt"     # Bit of trimming to remove leading periods and slashes.
 
 if [[ $MERGEOK -eq 0 ]]; then                                                  # The merge failed: keep the tracks and remove the faulty SuperFLAC
@@ -369,10 +369,10 @@ else
     dialog --no-mouse --backtitle "Semplice FLAC Merging" --title " Do you want to delete the per-track FLACs listed here? " --extra-button --extra-label "No" --default-button extra --ok-label "Yes" --textbox "$CONFDIR/tmp/cao-files.txt" 16 90
     exitStatus=$?
     if [[ $exitStatus -eq 0 ]]; then                                          # True if they've taken the 'Yes' option
-      find . -maxdepth 1 -type f -name '*.flac' ! -name '*superflac*' -exec rm -- '{}' +
+      find . -maxdepth 1 -type f -name '*.flac' ! -name '._*' ! -name '*superflac*' -exec rm -- '{}' +
     fi
   elif [[ $AUTODELETE -eq 1 ]]; then
-    find . -maxdepth 1 -type f -name '*.flac' ! -name '*superflac*' -exec rm -- '{}' +
+    find . -maxdepth 1 -type f -name '*.flac' ! -name '._*' ! -name '*superflac*' -exec rm -- '{}' +
   fi
 fi
 

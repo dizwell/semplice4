@@ -66,7 +66,7 @@ fi
 
 COUNTCUE=$(ls *.cue 2>/dev/null | wc -l)
 COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 
 if [[ $COUNTFLAC -eq 0 ]]; then
   dialog --stdout --backtitle "Semplice FLAC Splitting" --title " No FLAC to Split! " --msgbox "\nThere is no FLAC file in the working folder, so there is nothing to split.\n\nClick OK to return to the main menu." 9 80
@@ -78,7 +78,7 @@ if [[ $COUNTFLAC -gt 1 ]]; then
   return
 fi
 
-CUESHEET=$(metaflac $UTFCHARS --show-tag=CUESHEET "$f"); CUESHEET="${CUESHEET#*=}"
+CUESHEET=$(metaflac $UTFCHARS --show-tag=CUESHEET "$f" 2>/dev/null); CUESHEET="${CUESHEET#*=}"   # A bad file gives the Cannot Split box, not a raw error
 if [[ -z $CUESHEET ]]; then
   EMBEDDEDCUECOUNT=0
 else
@@ -166,7 +166,7 @@ TrackEnds=()
 
 # Find the first FLAC file and test for a CUESHEET
 # -----------------------------------------------------------------------------------------
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ -z $f ]]; then
   dialog --stdout --backtitle "Semplice FLAC Splitting" --title " No FLAC to Split! " --msgbox "\nThere are no FLAC files in this folder that can be split!" 7 80
   return
@@ -180,7 +180,7 @@ if [[ $countflacs -gt 1 ]]; then
   return
 fi
 
-CUESHEET=$(metaflac $UTFCHARS --show-tag=CUESHEET "$f"); CUESHEET="${CUESHEET#*=}"
+CUESHEET=$(metaflac $UTFCHARS --show-tag=CUESHEET "$f" 2>/dev/null); CUESHEET="${CUESHEET#*=}"   # A bad file gives the Cannot Split box, not a raw error
 if [[ -z $CUESHEET ]]; then
   dialog --stdout --backtitle "Semplice FLAC Splitting" --title " Cannot Split! " --msgbox "\nThere needs to be a FLAC file present in the working folder, plus a cuesheet. There needs to be only one of each type of file in the working folder. One of these conditions is not being met at present! \n\nClick OK to return to the main menu." 11 80
   return

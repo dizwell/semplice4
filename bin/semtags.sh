@@ -25,7 +25,7 @@ function dirname {
 
 # Checks to see if there is already album art embedded or not
 function check_art {
-f=$(find . -name "*.flac" | sort | head -n 1)
+f=$(find . -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ $(metaflac --list --block-type=PICTURE "$f" | wc -l) -eq 0 ]]; then
   ARTEMBEDDED=0
 else
@@ -34,7 +34,7 @@ fi
 }
 
 # Check the first FLAC for writeability
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ -w $f ]]; then
   :
 else
@@ -179,7 +179,7 @@ function performers_prompt {
 if [[ $BREAKME -eq 0 ]]; then
   tput cvvis
   if [[ $READMETA -eq 1 ]]; then
-    f=$(find "$(pwd)" -name "*.flac" | sort | head -n 1)
+    f=$(find "$(pwd)" -name "*.flac" ! -name '._*' | sort | head -n 1)
     METACOMMENT=$(get_tag Comment "$f")
     if [[ -z $METACOMMENT ]]; then METACOMMENT="No existing metadata found. Supply your own (ctrl+U to clear this message)."; fi
     COMMENTPROMPT="$METACOMMENT"

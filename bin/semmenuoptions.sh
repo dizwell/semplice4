@@ -54,7 +54,7 @@ if [[ $1 == "tag" ]]; then
     read -rsn2 option
   fi
   case $option in
-  "" ) f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+  "" ) f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
        if [[ -w $f ]]; then
          source "$CONFDIR/bin/semtags.sh" auto meta;
          AUTOMODE=1; source "$CONFDIR/bin/semtrks.sh"
@@ -65,7 +65,7 @@ if [[ $1 == "tag" ]]; then
          { MENUNEXT=tag; break; }
        fi
        ;;
-    1) f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+    1) f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
        if [[ -w $f ]]; then
          source "$CONFDIR/bin/semtags.sh" auto meta;
          AUTOMODE=1; source "$CONFDIR/bin/semtrks.sh"

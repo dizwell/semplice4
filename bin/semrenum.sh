@@ -7,7 +7,7 @@
 #
 ####################################################################
 # Check the first FLAC for writeability
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ -w $f ]]; then
   :
 else

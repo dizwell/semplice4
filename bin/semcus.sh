@@ -24,7 +24,7 @@ if [[ ${#USED_NAMES[@]} -eq 0 ]]; then return; fi
 # Existing values are read from the first FLAC, for display.
 local g row=0 SHOWNAME LABEL LABELWIDTH=0 FIELDCOL FIELDWIDTH
 local -a CUSTOMSTRING=()
-g=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+g=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 for NAME in "${USED_NAMES[@]}"; do                                                # Find the longest label, so every input field starts clear of it
   row=$((row+1)); SHOWNAME="${NAME//_/ }"; LABEL="$row. ${SHOWNAME:0:20}:"         # Labels show at most 20 characters of a tag's name
   if [[ ${#LABEL} -gt $LABELWIDTH ]]; then LABELWIDTH=${#LABEL}; fi
@@ -70,7 +70,7 @@ done
 # When album tagging sources this file with "define", it only wants the function above.
 if [[ $1 != "define" ]]; then
   if [[ $CUSTOMTAGS -eq 1 ]]; then
-    f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+    f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
     if [[ -w $f ]]; then
       customtags_form
     else

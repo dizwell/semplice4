@@ -74,7 +74,7 @@ fi
 }
 
 function perform_volumeboost {
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 BITDEPTH=$(metaflac $UTFCHARS --list "$f" | $GREPPROG -a bits-per-sample | awk '{print $2}')
 SAMPLERATE=$(metaflac $UTFCHARS --list "$f" | $GREPPROG -a sample_rate | awk '{print $2}')
 
@@ -135,7 +135,7 @@ if [[ $BOOSTPERFORMED -eq 1 ]]; then                                   # Ditto! 
 fi
 
 if [[ $DELETESOURCE -eq 1 && $BOOSTPERFORMED -eq 1 ]]; then
-  find . -maxdepth 1 -type f -name "*.flac" ! -name '+*-dB-*' -exec rm -f {} \;  # deletes the source files because they don't include a -dB- prefix.
+  find . -maxdepth 1 -type f -name "*.flac" ! -name '._*' ! -name '+*-dB-*' -exec rm -f {} \;  # deletes the source files because they don't include a -dB- prefix.
   for f in *-dB-*.flac; do
     mv "$f" "${f#*-dB-}"                                              # removes the dB prefix from the new files, leaving them named as the old source ones were
   done

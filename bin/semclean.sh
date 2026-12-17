@@ -28,7 +28,7 @@ COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
 if [[ $COUNTFLAC -eq 0 ]]; then return; fi
 
 # Extract album art from the first Flac found
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)        # This folder only, never a sub-folder
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)        # This folder only, never a sub-folder
 metaflac $UTFCHARS --export-picture-to="$ALBUMART" "$f" 2>/dev/null     # Suppressing errors in case they haven't added album art or a cuesheet and hence there's nothing to export
 
 for f in *.flac; do

@@ -22,7 +22,7 @@ exit 0
 
 
 if [[ $1 == "clean" ]]; then
-  countflac=$(find . -maxdepth 1 -type f -name "*.flac" | wc -l)
+  countflac=$(find . -maxdepth 1 -type f -name "*.flac" ! -name '._*' | wc -l)
   if [[ $countflac -gt 0 ]]; then
     source "$CONFDIR/bin/semclean.sh"                                         # The same cleaning as the K menu option
     warn_corrupt

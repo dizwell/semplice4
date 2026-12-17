@@ -12,7 +12,7 @@ source "$CONFDIR/bin/semspin.sh"
 CURDIR=$(pwd); GOODART=0 ARTEMBEDDED=0
 
 # Check the first FLAC for writeability
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ -w $f ]]; then
   :
 else
@@ -24,7 +24,7 @@ fi
 
 # Checks to see if there is already album art embedded or not
 function check_art {
-f=$(find . -name "*.flac" | sort | head -n 1)
+f=$(find . -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ $(metaflac --list --block-type=PICTURE "$f" | wc -l) -eq 0 ]]; then
   ARTEMBEDDED=0
 else

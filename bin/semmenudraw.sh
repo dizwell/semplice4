@@ -18,10 +18,10 @@ tput cup 8 56
 # folder, the first FLAC (or its modification time), the number of FLACs or the display size changes.
 function check_art {
 local f stamp key
-f=$(find . -maxdepth 1 -type f -name "*.flac" | sort | head -n 1)
+f=$(find . -maxdepth 1 -type f -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ -z $f ]]; then ARTEMBEDDED=0; ARTCACHEKEY=""; return; fi
 stamp=$(date -r "$f" +%s 2>/dev/null)
-key="$PWD|$f|$stamp|$(find . -maxdepth 1 -type f -name "*.flac" | wc -l)|$ARTSIZE"
+key="$PWD|$f|$stamp|$(find . -maxdepth 1 -type f -name "*.flac" ! -name '._*' | wc -l)|$ARTSIZE"
 if [[ $key == "$ARTCACHEKEY" ]]; then return; fi                             # Nothing has changed: reuse everything from last time
 
 rm -f "$CONFDIR/art/albumart.jpg" "$CONFDIR/art/displayalbumart.jpg" 2>/dev/null
@@ -34,7 +34,7 @@ else
 fi
 FILEDEPTH=$(metaflac --show-bps "$f" 2>/dev/null)
 FILESAMPLE=$(metaflac --show-sample-rate "$f" 2>/dev/null)
-FLACCOUNT=$(find . -maxdepth 1 -type f -name "*.flac" | wc -l)
+FLACCOUNT=$(find . -maxdepth 1 -type f -name "*.flac" ! -name '._*' | wc -l)
 ARTCACHEKEY=$key
 }
 

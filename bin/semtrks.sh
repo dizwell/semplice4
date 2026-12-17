@@ -7,7 +7,7 @@
 # We count the FLACs in the present folder, and dynamically construct
 # an input form that prompts for that many TITLE tags.
 # Check the first FLAC for writeability
-f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" | sort | head -n 1)
+f=$(find "$(pwd)" -maxdepth 1 -name "*.flac" ! -name '._*' | sort | head -n 1)
 if [[ -w $f ]]; then
   :
 else
