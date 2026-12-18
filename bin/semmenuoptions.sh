@@ -264,7 +264,7 @@ elif [[ $1 == "misc" ]]; then
   if [[ ${#DISPLAYNAME} -gt 70 ]]; then DISPLAYNAME="${DISPLAYNAME: -70}"; fi
   tput cup  3 4; tput setaf $LOGO; echo -en "Working folder: "; tput setaf $INFOTEXT; echo -en "…/$DISPLAYNAME"
   tput cup  8 4; tput setaf $MAINTEXT; echo -e "1) Edit Configuration File"
-  tput cup  9 4; echo "2) Display Licence"
+  tput cup  9 4; echo "2) Display software licence"
   tput cup 10 4; echo "3) Change the program colour scheme"
   tput cup 11 4; echo "4) Check for a newer version"
   tput cup 13 4; echo -e "W) Change Working Folder"
