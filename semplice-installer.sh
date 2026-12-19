@@ -640,11 +640,17 @@ EOF
   if [[ -x "$NEWCONF/exec/semarv-$ARVPLAT-$ARVARCH" ]]; then TRKVEROK=1; else TRKVEROK=0; fi   # Semplice's own AccurateRip checker for this computer
   if [[ -x "$NEWCONF/exec/sacd_extract-$ARVPLAT-$ARVARCH" ]]; then SACDOK=1; else SACDOK=0; fi   # SACD ripping and ISO conversion for this computer
   if [[ -x "$NEWCONF/exec/img2sixel-$ARVPLAT-$ARVARCH" ]]; then SIXELOK=1; else SIXELOK=0; fi    # Album art and logo display for this computer
+  if "$NEWCONF/exec/ffmpeg-$ARVPLAT-$ARVARCH" -version >/dev/null 2>&1; then AUDIOOK=1; else AUDIOOK=0; fi   # ffmpeg actually runs on this computer, not just present (SR97)
   
   DIALOGTEXT="\nThe Semplice installation has now completed. Its current status is as follows:"
   
   if [[ $BASICINSTALLOK -eq 1 ]]; then 
     DIALOGTEXT=$DIALOGTEXT"\n\n  ✓ Your basic Semplice installation is fine"
+    if [[ $AUDIOOK -eq 1 ]]; then 
+      DIALOGTEXT=$DIALOGTEXT"\n  ✓ Semplice can process audio"
+    else
+      DIALOGTEXT=$DIALOGTEXT"\n  ✘ Semplice cannot process audio (ffmpeg failed its test)"
+    fi
     if [[ $SACDOK -eq 1 ]]; then 
       DIALOGTEXT=$DIALOGTEXT"\n  ✓ Semplice can convert SACD ISOs OK"
     else
@@ -663,7 +669,7 @@ EOF
       DIALOGTEXT=$DIALOGTEXT"\n  ✘ Semplice cannot verify CD rips for accuracy"
     fi
   
-    if [[ $SACDOK -eq 0 || $SIXELOK -eq 0 || $TRKVEROK -eq 0 ]]; then
+    if [[ $AUDIOOK -eq 0 || $SACDOK -eq 0 || $SIXELOK -eq 0 || $TRKVEROK -eq 0 ]]; then
       DIALOGTEXT=$DIALOGTEXT"\n\nSee the Semplice documentation for how to potentially resolve these issues manually. You can otherwise close this terminal now."
     else 
       DIALOGTEXT=$DIALOGTEXT"\n\nSemplice has full functionality: click OK to return to the command line."
@@ -673,7 +679,7 @@ EOF
    DIALOGTEXT=$DIALOGTEXT"\n\nSince even the basic installation seems faulty, you're advised to check your network connection and try reinstalling Semplice afresh."
   fi
   
-  dialog --stdout --backtitle "Semplice Software Install" --title " Software installation status " --msgbox "\n$DIALOGTEXT" 18 80 
+  dialog --stdout --backtitle "Semplice Software Install" --title " Software installation status " --msgbox "\n$DIALOGTEXT" 19 80 
     
   # 9. Finish Up
   # -----------------------------------------------------
