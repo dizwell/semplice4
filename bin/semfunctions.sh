@@ -55,9 +55,9 @@ if [[ -n $depth && -n $rate ]]; then echo "-$depth-$rate"; fi
 function retarget_cuesheet {
 local f="$1" name tmpcue
 metaflac --show-tag=CUESHEET "$f" 2>/dev/null | $GREPPROG -q . || return 0
-name=$(basename -- "$f")
+name="${f##*/}"                                       # Just the file name (BSD basename mishandles "--")
 tmpcue="$CONFDIR/tmp/retarget.cue"
-metaflac --show-tag=CUESHEET "$f" 2>/dev/null | $SEDPROG '1s/^CUESHEET=//' \
+metaflac --show-tag=CUESHEET "$f" 2>/dev/null | $SEDPROG '1s/^[Cc][Uu][Ee][Ss][Hh][Ee][Ee][Tt]=//' \
   | awk -v n="$name" '/^FILE "/ { print "FILE \"" n "\" WAVE"; next } { print }' > "$tmpcue"
 if [[ -s $tmpcue ]]; then
   metaflac --remove-tag=CUESHEET "$f" 2>/dev/null
