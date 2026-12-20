@@ -379,13 +379,16 @@ fi
 # Now rename the superflac to not be called a SuperFLAC! And tidy up.
 # ------------------------------------------------------------------------------------------
 if [[ $MERGEOK -eq 1 ]]; then
-  mv "$MERGEDFILE" "$SAFEALBUMNAME.flac"
+  FINALNAME="$SAFEALBUMNAME.flac"
+  mv "$MERGEDFILE" "$FINALNAME"
   if [[ $NAMEBITS -eq 1 ]]; then
-    BITSUFFIX=$(bits_suffix "$SAFEALBUMNAME.flac")
+    BITSUFFIX=$(bits_suffix "$FINALNAME")
     if [[ -n $BITSUFFIX && $SAFEALBUMNAME != *"$BITSUFFIX" ]]; then
-      mv "$SAFEALBUMNAME.flac" "$SAFEALBUMNAME$BITSUFFIX.flac"
+      mv "$FINALNAME" "$SAFEALBUMNAME$BITSUFFIX.flac"
+      FINALNAME="$SAFEALBUMNAME$BITSUFFIX.flac"
     fi
   fi
+  retarget_cuesheet "$FINALNAME"                      # The embedded cuesheet's FILE line names the SuperFLAC as finally called
 fi
 
 rm -rf "$CONFDIR/tmp/cao-files.txt"

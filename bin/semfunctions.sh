@@ -49,6 +49,23 @@ rate=$($GREPPROG -a -m1 "sample_rate" <<< "$listing" | awk '{print $2}')
 if [[ -n $depth && -n $rate ]]; then echo "-$depth-$rate"; fi
 }
 
+# retarget_cuesheet FILE: if FILE carries an embedded cuesheet, makes its FILE line name FILE as it is now
+# called, so the cuesheet always describes the file it lives in (after a SuperFLAC is renamed, for example).
+# Files without a cuesheet are left alone.
+function retarget_cuesheet {
+local f="$1" name tmpcue
+metaflac --show-tag=CUESHEET "$f" 2>/dev/null | $GREPPROG -q . || return 0
+name=$(basename -- "$f")
+tmpcue="$CONFDIR/tmp/retarget.cue"
+metaflac --show-tag=CUESHEET "$f" 2>/dev/null | $SEDPROG '1s/^CUESHEET=//' \
+  | awk -v n="$name" '/^FILE "/ { print "FILE \"" n "\" WAVE"; next } { print }' > "$tmpcue"
+if [[ -s $tmpcue ]]; then
+  metaflac --remove-tag=CUESHEET "$f" 2>/dev/null
+  metaflac $UTFCHARS --set-tag-from-file=CUESHEET="$tmpcue" "$f" 2>/dev/null
+fi
+rm -f "$tmpcue"
+}
+
 # add_bits_to_names: if NAMEBITS is set, adds the bits_suffix to every FLAC name in the current
 # folder that doesn't already end with it. Used by track tagging and Quit.
 function add_bits_to_names {
@@ -59,6 +76,7 @@ for f in *.flac; do
   suffix=$(bits_suffix "$f")
   if [[ -n $suffix && ${f%.flac} != *"$suffix" ]]; then
     mv -- "$f" "${f%.flac}$suffix.flac"
+    retarget_cuesheet "${f%.flac}$suffix.flac"          # A SuperFLAC's embedded cuesheet follows it to its new name
   fi
 done
 }
