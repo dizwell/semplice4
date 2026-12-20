@@ -225,7 +225,9 @@ for f in *.flac; do
   fi
 
   FILETITLE=$(tr '~#%&<>:"/\|?*' '_' <<< "$TRACKTITLE") # Make file names NTFS-safe
-  mv -f "$f" "$(printf "%02d" $FIXEDTRACK)"\ -\ "$FILETITLE.flac" 2>/dev/null
+  if ! is_superflac "$f"; then                         # A SuperFLAC is numbered, but keeps its name
+    mv -f "$f" "$(printf "%02d" $FIXEDTRACK)"\ -\ "$FILETITLE.flac" 2>/dev/null
+  fi
   TRACKNO=$((TRACKNO+1))
 done
 }

@@ -89,10 +89,12 @@ for f in *.flac; do
   FIXEDTRACK="${LINECOUNT#0}"    # Note that if presented with a 2-digit number starting with 0, printf will assume octal number. 08 and 09 will therefore result in errors.
                                 # By stripping the leading zero at this point, we make printf work in decimal, which means 08 and 09 will be fine.
   NEWFILENAME="$(printf "%02d" $FIXEDTRACK)"\ -\ "$FILETITLE.flac"
-  if [[ $f != "$NEWFILENAME" ]]; then
+  if is_superflac "$f"; then                           # A SuperFLAC is tagged, but keeps its name
+    :
+  elif [[ $f != "$NEWFILENAME" ]]; then
     mv -f "$f" "$NEWFILENAME" 2>/dev/null # We then put the leading zero back at this point.
   fi
-  if [[ $NEWFILENAME == *".."* ]]; then
+  if [[ $NEWFILENAME == *".."* && -f $NEWFILENAME ]]; then
     mv "${NEWFILENAME}" "${NEWFILENAME//.../…}" 2>/dev/null; NEWFILENAME="${NEWFILENAME//.../…}"         # Change multiple full stops into proper ellipsis character. This is the three dot version...
     mv "${NEWFILENAME}" "${NEWFILENAME//../…}" 2>/dev/null; NEWFILENAME="${NEWFILENAME//../…}"           # ...and this is the two-dot one.
     mv "${NEWFILENAME}" "${NEWFILENAME//…flac/.flac}"                                                    # But a filename cannot end 'ellipsisflac'. If it does, make it plain 'dot flac'

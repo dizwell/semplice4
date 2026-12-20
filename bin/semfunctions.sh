@@ -66,6 +66,13 @@ fi
 rm -f "$tmpcue"
 }
 
+# is_superflac FILE: true if FILE is a SuperFLAC that Semplice made, ie its embedded cuesheet starts with Semplice's
+# own "REM durations:" line. A bought FLAC with its vendor's cuesheet doesn't count. SuperFLACs keep their names when
+# tracks are tagged, numbered or renumbered: their tags (TRACKNUMBER included) are still written as normal.
+function is_superflac {
+metaflac --show-tag=CUESHEET "$1" 2>/dev/null | head -n 1 | $GREPPROG -qi '^cuesheet=REM durations:'
+}
+
 # add_bits_to_names: if NAMEBITS is set, adds the bits_suffix to every FLAC name in the current
 # folder that doesn't already end with it. Used by track tagging and Quit.
 function add_bits_to_names {
