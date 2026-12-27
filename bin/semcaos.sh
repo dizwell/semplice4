@@ -126,7 +126,15 @@ $SEDPROG -i 's/\r$//g' "$c"
 f=$(ls *.flac)
 c=$(ls *.cue)
 metaflac --remove-tag=CUESHEET "$f"
-metaflac --set-tag-from-file=CUESHEET="$c" "$f"
+# A cuesheet that isn't in UTF-8 is refused by --no-utf8-convert. It will nearly always be in Windows-1252, as EAC and other
+# Windows programs write them, so embed a converted copy, to keep its accented characters. If even that fails, embed it as it is
+if ! metaflac --no-utf8-convert --set-tag-from-file=CUESHEET="$c" "$f" 2>/dev/null; then
+  if ! { iconv -f CP1252 -t UTF-8 "$c" > "$CONFDIR/tmp/utf8.cue" 2>/dev/null && \
+         metaflac --no-utf8-convert --set-tag-from-file=CUESHEET="$CONFDIR/tmp/utf8.cue" "$f" 2>/dev/null; }; then
+    metaflac --set-tag-from-file=CUESHEET="$c" "$f"
+  fi
+  rm -f "$CONFDIR/tmp/utf8.cue"
+fi
 
 # And finally, a cut-down version of the clean_filenames function, which simply
 # ensures the FLAC we're about to split contains no character combinations which
@@ -237,8 +245,12 @@ done < "indexfile.txt"
 counter=0
 for x in "${TrackStarts[@]}"
 do
-  TRACKDURATION=$(echo ${TrackStarts[$counter+1]} - ${TrackStarts[$counter]} | bc)
-  if [[ $TRACKDURATION == *"-"* ]]; then TRACKDURATION=86400; fi
+  if [[ $((counter+1)) -ge ${#TrackStarts[@]} ]]; then
+    TRACKDURATION=86400                                                 # The last (or only) track has no next one to stop at: it runs to the end of the FLAC
+  else
+    TRACKDURATION=$(echo ${TrackStarts[$counter+1]} - ${TrackStarts[$counter]} | bc)
+    if [[ $TRACKDURATION == *"-"* ]]; then TRACKDURATION=86400; fi
+  fi
   TrackEnds+=($TRACKDURATION)
   counter=$((counter+1))
 done
@@ -296,6 +308,9 @@ for g in split/*.flac; do
     # Whilst tags can contain forbidden characters, physical file names need to be NTFS-safe. Even Linux users might use Windows servers or USB disks formatted with NTFS for easy device sharing!
     tracktitle="$(tr "~#%&<>:\"/\|?*" "_" <<< "$tracktitle")"     # Straight apostrophes are allowed (NTFS accepts them)
     mv "$g" split/"$tracknum - $tracktitle".flac
+    if ! [[ $(metaflac --show-total-samples split/"$tracknum - $tracktitle".flac 2>/dev/null) =~ ^[1-9][0-9]*$ ]]; then
+      EMPTYTRACKS+="$tracknum - $tracktitle.flac\n"                      # No music in it: the closing message must say so
+    fi
   fi
 done
 rm -f albumart; rm -f "$CUEFILE"
@@ -313,9 +328,11 @@ SPLITDONE=1                                                            # The spl
 
 }
 
-SPLITDONE=0; RGSOURCE=""; RGRESULT=""
+SPLITDONE=0; RGSOURCE=""; RGRESULT=""; EMPTYTRACKS=""
 split_superflac
-if [[ $SPLITDONE -eq 1 ]]; then                                        # Only claim success if the split actually happened
+if [[ $SPLITDONE -eq 1 && -n $EMPTYTRACKS ]]; then                      # A track with no music in it is not a success
+  dialog --stdout --backtitle "Semplice FLAC Splitting" --title " SuperFLAC Split Problem! " --msgbox "\nThese split FLACs contain no music, so please check the cuesheet's track start times:\n\n$EMPTYTRACKS\nThe original FLAC has been retained. Delete the 'split' sub-folder before trying again." 18 80
+elif [[ $SPLITDONE -eq 1 ]]; then                                      # Only claim success if the split actually happened
   RGNOTE=""
   if [[ $RGRESULT == "done" ]]; then RGNOTE="\n\nReplayGain tags have been recalculated for all split FLACs."; fi
   if [[ $RGRESULT == "failed" ]]; then RGNOTE="\n\nThe ReplayGain tags could not be recalculated for the split FLACs (one of them may be damaged). The split itself is fine: perform a metadata volume boost on the split folder to add them."; fi
