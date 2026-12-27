@@ -396,7 +396,7 @@ rm -rf "$CONFDIR/tmp/cao-files.txt"
 tput cvvis
 }
 
-unset track_durations
+unset track_durations track_lengths                    # Both must start empty, or this SuperFLAC would get the previous one's start times
 MERGEOK=0
 # Count the FLACs first: a folder that can't be merged is turned away before its tags are checked
 COUNTFLAC=$(ls *.flac 2>/dev/null | wc -l)
