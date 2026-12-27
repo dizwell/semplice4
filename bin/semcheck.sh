@@ -58,7 +58,7 @@ fi
 }
 
 function check_superflacs {
-local CHECKDIR exitStatus TOTAL SEEN f VERDICT WHY SHOWN FOLDER WORD PERCENTAGE NEWPERCENTAGE LASTFOLDER
+local CHECKDIR exitStatus TOTAL SEEN f VERDICT WHY SHOWN FOLDER WORD PERCENTAGE NEWPERCENTAGE LASTFOLDER BUTTON
 local LISTFILE="$CONFDIR/tmp/check-flacs.txt" STARTSFILE="$CONFDIR/tmp/check-starts.txt" LENGTHSFILE="$CONFDIR/tmp/check-lengths.txt"
 local TALLYFILE="$CONFDIR/tmp/check-tally.txt" SCREENFILE="$CONFDIR/tmp/check-report.txt" REPORT="$HOME/semplice-superflac-report.txt"
 
@@ -139,7 +139,17 @@ fi
   fi
 } > "$SCREENFILE"
 if ! cp "$SCREENFILE" "$REPORT" 2>/dev/null; then $SEDPROG -i '/^This report has been saved as /d' "$SCREENFILE"; fi
-dialog --backtitle "Semplice SuperFLAC Checking" --title " Faulty SuperFLACs Found: $((STARTS+LENGTHS)) " --exit-label "OK" --textbox "$SCREENFILE" 20 95
+while true; do                                                              # As the metadata listing does it: the Help button is relabelled
+  dialog --backtitle "Semplice SuperFLAC Checking" --title " Faulty SuperFLACs Found: $((STARTS+LENGTHS)) " --exit-label "OK" \
+         --help-button --help-label " Copy to Clipboard " --textbox "$SCREENFILE" 20 95
+  BUTTON=$?
+  if [[ $BUTTON -eq 1 || $BUTTON -eq 2 ]]; then                             # The second button is 1 or 2, depending on the version of dialog
+    copy_to_clipboard "$SCREENFILE"
+    dialog --backtitle "Semplice SuperFLAC Checking" --title " Copied " --msgbox "\nThe entire report has been copied to the clipboard." 7 70
+  else
+    break
+  fi
+done
 rm -f "$LISTFILE" "$STARTSFILE" "$LENGTHSFILE" "$TALLYFILE" "$SCREENFILE"
 }
 
