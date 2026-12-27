@@ -168,9 +168,10 @@ elif [[ $1 == "super" ]]; then
   tput cup  8 4; tput setaf $MAINTEXT; echo -e "1) Merge tracks into SuperFLAC"
   tput cup  9 4; echo "2) Split FLAC out into separate tracks"
   tput cup 10 4; echo "3) Edit embedded Cuesheet"
-  tput cup 12 4; echo -e "W) Change Working Folder"
-  tput cup 13 4; echo -e "F) Open File Manager"
-  tput cup 14 4; echo -e "K) Clean FLAC tags in current folder"
+  tput cup 11 4; echo "4) Check collection for faulty SuperFLACs"
+  tput cup 13 4; echo -e "W) Change Working Folder"
+  tput cup 14 4; echo -e "F) Open File Manager"
+  tput cup 15 4; echo -e "K) Clean FLAC tags in current folder"
   tput cup 22 4; tput setaf $ALERT; echo -e "X) Exit the program"
   
   until [[ $option == "q" ]]; do
@@ -184,6 +185,7 @@ elif [[ $1 == "super" ]]; then
     1 ) source "$CONFDIR/bin/semcaom.sh"; { MENUNEXT=super; break; };;
     2 ) source "$CONFDIR/bin/semcaos.sh"; { MENUNEXT=super; break; };;
     3 ) source "$CONFDIR/bin/semcuee.sh"; { MENUNEXT=super; break; };;
+    4 ) source "$CONFDIR/bin/semcheck.sh"; { MENUNEXT=super; break; };;
     W|w ) source "$CONFDIR/bin/semdir.sh" flaconly; cd "$WORKINGDIR"; { MENUNEXT=super; break; } ;;
     F|f ) if [[ $OSFAMILY == "MACOS" ]]; then open "."; else xdg-open "." 2>/dev/null; fi; ;;
     K|k ) source "$CONFDIR/bin/semclean.sh"; warn_corrupt; { MENUNEXT=super; break; };;
