@@ -77,6 +77,7 @@ done
 # -----------------------------------------------------------------------------------------
 MESSAGE="Looking for FLACs. Please wait…  "
 find "$CHECKDIR" -type f -iname '*.flac' ! -name '._*' -print0 2>/dev/null > "$LISTFILE" & spinner
+if LC_ALL=C sort -zf "$LISTFILE" > "$LISTFILE.sorted" 2>/dev/null; then mv "$LISTFILE.sorted" "$LISTFILE"; else rm -f "$LISTFILE.sorted"; fi    # Alphabetical order
 TOTAL=$(($(tr -cd '\0' < "$LISTFILE" | wc -c)))
 if [[ $TOTAL -eq 0 ]]; then
   rm -f "$LISTFILE"
