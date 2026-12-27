@@ -41,8 +41,24 @@ metaflac --no-utf8-convert --show-total-samples --show-sample-rate --show-tag=CU
   }'
 }
 
+function show_check_progress {
+# On-screen feedback while checking, just as Giocoso's database refresh does it: a percentage gauge, with the folder being
+# checked flashing by beneath it, on line 25. The gauge is only redrawn when the percentage changes
+NEWPERCENTAGE=$((SEEN*100/TOTAL))
+if [[ $NEWPERCENTAGE -ne $PERCENTAGE ]]; then
+  PERCENTAGE=$NEWPERCENTAGE; LASTFOLDER=""
+  echo "$PERCENTAGE" | dialog --backtitle "Semplice SuperFLAC Checking" --title " Checking SuperFLACs " --gauge "\nChecking $TOTAL FLACs..." 10 70 0
+fi
+FOLDER="${f%/*}"
+if [[ $FOLDER != "$LASTFOLDER" ]]; then
+  LASTFOLDER="$FOLDER"; SHOWN="…${FOLDER#"${CHECKDIR%/}"}"
+  if [[ ${#SHOWN} -gt 90 ]]; then SHOWN="${SHOWN:0:89}>"; fi               # Trimmed to fit, if longer
+  tput civis; tput cup 25 1; printf '%95s' ""; tput cup 25 4; tput setaf $INFOTEXT; printf '%s' "$SHOWN"
+fi
+}
+
 function check_superflacs {
-local CHECKDIR exitStatus TOTAL SEEN f VERDICT WHY SHOWN FOLDER WORD
+local CHECKDIR exitStatus TOTAL SEEN f VERDICT WHY SHOWN FOLDER WORD PERCENTAGE NEWPERCENTAGE LASTFOLDER
 local LISTFILE="$CONFDIR/tmp/check-flacs.txt" STARTSFILE="$CONFDIR/tmp/check-starts.txt" LENGTHSFILE="$CONFDIR/tmp/check-lengths.txt"
 local TALLYFILE="$CONFDIR/tmp/check-tally.txt" SCREENFILE="$CONFDIR/tmp/check-report.txt" REPORT="$HOME/semplice-superflac-report.txt"
 
@@ -69,12 +85,9 @@ if [[ $TOTAL -eq 0 ]]; then
 fi
 
 : > "$STARTSFILE"; : > "$LENGTHSFILE"; : > "$TALLYFILE"
-SEEN=0
+SEEN=0; PERCENTAGE=-1; LASTFOLDER=""
 while IFS= read -r -d '' f <&4; do
-  if [[ $((SEEN % 5)) -eq 0 ]]; then                                        # Every fifth is plenty: they go by too fast to read them all
-    SHOWN="${f//\\//}"; if [[ ${#SHOWN} -gt 170 ]]; then SHOWN="…${SHOWN: -169}"; fi    # Two lines' worth. A backslash would upset dialog
-    printf 'XXX\n%s\n\\nChecking FLAC %s of %s\\n\\n%s\nXXX\n' "$((SEEN*100/TOTAL))" "$((SEEN+1))" "$TOTAL" "$SHOWN"
-  fi
+  show_check_progress
   SEEN=$((SEEN+1))
   IFS=$'\037' read -r VERDICT WHY < <(check_one_superflac "$f")
   echo "${VERDICT:-none}" >> "$TALLYFILE"
@@ -83,7 +96,8 @@ while IFS= read -r -d '' f <&4; do
     FOLDER="${SHOWN%/*}"; if [[ $SHOWN == */* && ${SHOWN##*/} == "${FOLDER##*/}"* ]]; then SHOWN="$FOLDER"; fi
     if [[ $VERDICT == "starts" ]]; then printf '%s\037%s\n' "$SHOWN" "$WHY" >> "$STARTSFILE"; else printf '%s\037%s\n' "$SHOWN" "$WHY" >> "$LENGTHSFILE"; fi
   fi
-done 4< "$LISTFILE" | dialog --backtitle "Semplice SuperFLAC Checking" --title " Checking SuperFLACs " --gauge "\nChecking..." 12 95 0
+done 4< "$LISTFILE"
+tput cvvis
 
 function show_faults { sort "$1" | awk -F '\037' '{ printf "  %s\n     %s\n", $1, $2 }'; }       # In alphabetical order
 function tally { local COUNT; COUNT=$($GREPPROG -cx "$1" "$TALLYFILE"); echo "$COUNT"; }
