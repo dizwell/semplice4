@@ -120,6 +120,13 @@ fi
 rm -rf "$CONFDIR/tmp/cao-files.txt"
 for f in *.flac; do
   PLAYLENGTH=$("$FFPROBE" -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$f" 2>/dev/null)
+  # A track whose length can't be read (an empty FLAC, for example) would silently be missing from the SuperFLAC: refuse to go on.
+  # Nothing in the folder has been altered at this point
+  if ! [[ $PLAYLENGTH =~ ^[0-9]+([.][0-9]+)?$ ]] || ! [[ $(metaflac --show-total-samples "$f" 2>/dev/null) =~ ^[1-9][0-9]*$ ]]; then
+    rm -f "$CONFDIR/tmp/cao-files.txt"
+    dialog --stdout --backtitle "Semplice FLAC Merging" --title " Unreadable Track! " --msgbox "\nSemplice cannot tell how long this FLAC is, so it may be damaged or contain no music at all:\n\n$f\n\nNo SuperFLAC has been created and all the per-track FLACs have been retained.\n\nClick OK to return to the main menu." 14 80
+    return
+  fi
   track_durations+=("$PLAYLENGTH")
   CUMPLAYLENGTH=$(echo "scale=5; $CUMPLAYLENGTH + $PLAYLENGTH" | bc -l)     # This is the cumulative total of playable seconds
 
