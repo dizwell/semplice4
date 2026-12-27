@@ -123,24 +123,9 @@ for f in *.flac; do
   track_durations+=("$PLAYLENGTH")
   CUMPLAYLENGTH=$(echo "scale=5; $CUMPLAYLENGTH + $PLAYLENGTH" | bc -l)     # This is the cumulative total of playable seconds
 
-  # Get the integer number of minutes this represents
-  PLAYMINS=$(echo "$CUMPLAYLENGTH/60" | bc -l | awk '{print int($1)}')
-
-  # Now determine the seconds that are left, if the PLAYMINS are taken away
-  PLAYSECS=$((PLAYMINS*60))
-  PLAYSECS=$(echo "$CUMPLAYLENGTH - $PLAYSECS" | bc -l | awk '{print int($1)}')
-
-  # And finally determine the fractional seconds and multiply them by 75 (because fractionals in cuesheets are frames, not decimal seconds)
-  PLAYFRAC=$(((PLAYMINS*60) + PLAYSECS))
-  PLAYFRAC=$(echo "$CUMPLAYLENGTH - $PLAYFRAC" | bc -l)
-  PLAYFRAC=$(echo "$PLAYFRAC * 0.75" | bc -l)
-  PLAYFRAC=$(echo "$PLAYFRAC * 100" | bc -l| awk '{print int($1)}')
-
-  # Now put it all together as a string
-  PLAYFRAC=$(printf "%02d\n" $PLAYFRAC)
-  PLAYSECS=$(printf "%02d\n" $PLAYSECS)
-
-  DISPLAYLENGTH="$(printf "%02d" $PLAYMINS):$PLAYSECS:$PLAYFRAC"         # Cuesheet times are mm:ss:ff, minutes zero-padded
+  # Cuesheet times are mm:ss:ff, minutes zero-padded, where ff is frames (75 to the second), not decimal seconds.
+  # Round to the nearest frame: rounding down would put many a start time one frame early
+  DISPLAYLENGTH=$(echo "$CUMPLAYLENGTH" | LC_ALL=C awk '{f=int($1*75+0.5); printf "%02d:%02d:%02d", int(f/4500), int(f/75)%60, f%75}')
   track_lengths+=("$DISPLAYLENGTH")
   echo "$f" >> "$CONFDIR/tmp/cao-files.txt"
 done
