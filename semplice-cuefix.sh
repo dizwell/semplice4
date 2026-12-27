@@ -58,7 +58,7 @@ done
 
 function check_cue {
 # Checks the cuesheet of FLAC $1, leaving the cuesheet as it is in $WORK/old and as it should be in $WORK/new.
-# Returns: 0 = correct, 1 = wrong, 2 = no cuesheet, 3 = cuesheet not by Semplice, 4 = track lengths don't add up
+# Returns: 0 = correct, 1 = wrong, 2 = no cuesheet, 3 = cuesheet not by Semplice, 4 = track lengths missing or don't add up
 local samples=0 rate=0
 get_cue "$1" > "$WORK/old"
 if ! grep -q 'INDEX 01' "$WORK/old"; then return 2; fi
@@ -70,7 +70,7 @@ if ! head -n 1 "$WORK/old" | grep -q '^REM durations:'; then return 3; fi
 LC_ALL=C awk -v samples="${samples:-0}" -v rate="${rate:-0}" -v out="$WORK/new" '
   function secs(x, a) { split(x, a, ":"); return a[1]*60 + a[2] + a[3]/75 }
   BEGIN { printf "" > out }
-  NR==1 { for (i=3; i<=NF; i++) { d=$i; sub(/^#/, "", d); len[++n]=d+0; sum+=d } }
+  NR==1 { for (i=3; i<=NF; i++) { d=$i; sub(/^#/, "", d); if (d !~ /^[0-9]+([.][0-9]+)?$/ || d+0==0) unknown=1; len[++n]=d+0; sum+=d } }
   /^[ \t]*INDEX 01 / {
     t++; whole=int(total+0.0000001); frames=int((total-whole)*75+0.00001); if (frames<0) frames=0
     right=sprintf("%02d:%02d:%02d", int(whole/60), whole%60, frames); if (t==1) right="00:00:00"
@@ -80,7 +80,7 @@ LC_ALL=C awk -v samples="${samples:-0}" -v rate="${rate:-0}" -v out="$WORK/new" 
   }
   { print > out }
   END {
-    if (rate==0 || n==0 || t!=n) exit 4
+    if (rate==0 || n==0 || t!=n || unknown) exit 4
     gap=sum-samples/rate; if (gap<0) gap=-gap
     if (gap>1) exit 4
     exit bad+0
@@ -150,7 +150,7 @@ while IFS= read -r -d '' f <&3; do
           paste -d' ' <(start_times "$WORK/old") <(start_times "$WORK/new") | awk '$1 != $2 { printf "   Track %02d: says %s, should be %s\n", NR, $1, $2 }'; } >> "$REPORT";;
     2 ) NOCUE=$((NOCUE+1));;
     3 ) FOREIGN=$((FOREIGN+1));;
-    * ) UNSURE=$((UNSURE+1)); { echo; echo "CAN'T TELL (its track lengths don't add up to the length of the FLAC): $f"; } >> "$REPORT";;
+    * ) UNSURE=$((UNSURE+1)); { echo; echo "CAN'T TELL (its track lengths are missing or don't add up to the length of the FLAC): $f"; } >> "$REPORT";;
   esac
 done 3< "$WORK/flacs"
 echo; echo
