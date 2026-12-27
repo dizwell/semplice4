@@ -71,7 +71,10 @@ fi
 : > "$STARTSFILE"; : > "$LENGTHSFILE"; : > "$TALLYFILE"
 SEEN=0
 while IFS= read -r -d '' f <&4; do
-  if [[ $((SEEN % 20)) -eq 0 ]]; then printf 'XXX\n%s\n\\nChecking FLAC %s of %s\nXXX\n' "$((SEEN*100/TOTAL))" "$((SEEN+1))" "$TOTAL"; fi
+  if [[ $((SEEN % 5)) -eq 0 ]]; then                                        # Every fifth is plenty: they go by too fast to read them all
+    SHOWN="${f//\\//}"; if [[ ${#SHOWN} -gt 170 ]]; then SHOWN="…${SHOWN: -169}"; fi    # Two lines' worth. A backslash would upset dialog
+    printf 'XXX\n%s\n\\nChecking FLAC %s of %s\\n\\n%s\nXXX\n' "$((SEEN*100/TOTAL))" "$((SEEN+1))" "$TOTAL" "$SHOWN"
+  fi
   SEEN=$((SEEN+1))
   IFS=$'\037' read -r VERDICT WHY < <(check_one_superflac "$f")
   echo "${VERDICT:-none}" >> "$TALLYFILE"
@@ -80,7 +83,7 @@ while IFS= read -r -d '' f <&4; do
     FOLDER="${SHOWN%/*}"; if [[ $SHOWN == */* && ${SHOWN##*/} == "${FOLDER##*/}"* ]]; then SHOWN="$FOLDER"; fi
     if [[ $VERDICT == "starts" ]]; then printf '%s\037%s\n' "$SHOWN" "$WHY" >> "$STARTSFILE"; else printf '%s\037%s\n' "$SHOWN" "$WHY" >> "$LENGTHSFILE"; fi
   fi
-done 4< "$LISTFILE" | dialog --backtitle "Semplice SuperFLAC Checking" --title " Checking SuperFLACs " --gauge "\nChecking..." 9 70 0
+done 4< "$LISTFILE" | dialog --backtitle "Semplice SuperFLAC Checking" --title " Checking SuperFLACs " --gauge "\nChecking..." 12 95 0
 
 function show_faults { sort "$1" | awk -F '\037' '{ printf "  %s\n     %s\n", $1, $2 }'; }       # In alphabetical order
 function tally { local COUNT; COUNT=$($GREPPROG -cx "$1" "$TALLYFILE"); echo "$COUNT"; }
