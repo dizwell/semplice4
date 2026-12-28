@@ -10,6 +10,7 @@ CUEEDIT="$CONFDIR/tmp/cuesheet-$$.cue"            # This session's own working f
 rm -f "$CUEEDIT"
 
 function cuesheet_edit {
+local g CUEELSEWHERE=0
 
 # First, extract the cuesheet to a working file, assuming one exists
 # -----------------------------------------------------------------------------------------
@@ -31,7 +32,16 @@ if ! [[ -z $CUESHEET ]]; then
   EDITSIZE+=(--config initial_cols=115 --config initial_rows=20)
   "${WEZTERM_EXECUTABLE:-wezterm}" "${EDITSIZE[@]}" start --always-new-process -- "$EDITOR" "$CUEEDIT" 2>/dev/null    # Separate window; waits until it is closed
 else
-  dialog --stdout --backtitle "Semplice FLAC Tagging" --title " Error! " --msgbox "\nThere is no embedded cuesheet to edit here!" 8 80
+  # Only the first FLAC was looked at, as a SuperFLAC should be the only one in its folder. If one of the others has a cuesheet,
+  # say what the matter is, rather than claim that there isn't one
+  for g in *.flac; do
+    if [[ -f $g && -n $(metaflac $UTFCHARS --show-tag=CUESHEET "$g" 2>/dev/null) ]]; then CUEELSEWHERE=1; break; fi
+  done
+  if [[ $CUEELSEWHERE -eq 1 ]]; then
+    dialog --stdout --backtitle "Semplice FLAC Tagging" --title " More Than One FLAC! " --msgbox "\nThis folder contains more than one FLAC. A SuperFLAC should be in a folder of its own: move it into one, or remove the per-track FLACs, then try again." 9 80
+  else
+    dialog --stdout --backtitle "Semplice FLAC Tagging" --title " Error! " --msgbox "\nThere is no embedded cuesheet to edit here!" 8 80
+  fi
 fi
 }
 
