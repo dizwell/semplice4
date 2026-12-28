@@ -58,7 +58,7 @@ fi
 }
 
 function check_superflacs {
-local CHECKDIR exitStatus TOTAL SEEN f VERDICT WHY SHOWN FOLDER WORD PERCENTAGE NEWPERCENTAGE LASTFOLDER BUTTON
+local CHECKDIR exitStatus TOTAL SEEN f VERDICT WHY SHOWN FOLDER PERCENTAGE NEWPERCENTAGE LASTFOLDER BUTTON
 local LISTFILE="$CONFDIR/tmp/check-flacs.txt" STARTSFILE="$CONFDIR/tmp/check-starts.txt" LENGTHSFILE="$CONFDIR/tmp/check-lengths.txt"
 local TALLYFILE="$CONFDIR/tmp/check-tally.txt" SCREENFILE="$CONFDIR/tmp/check-report.txt" REPORT="$HOME/semplice-superflac-report.txt"
 
@@ -101,8 +101,10 @@ done 4< "$LISTFILE"
 tput cvvis
 
 function show_faults { sort "$1" | awk -F '\037' '{ printf "  %s\n     %s\n", $1, $2 }'; }       # In alphabetical order
+function count_line { printf '%-49s%7s\n' "$@"; }                                              # Labels, then numbers lined up on the right
 function tally { local COUNT; COUNT=$($GREPPROG -cx "$1" "$TALLYFILE"); echo "$COUNT"; }
-local GOOD NONE OTHER STARTS LENGTHS
+local GOOD NONE OTHER STARTS LENGTHS COUNTTEXT
+local -a COUNTS
 GOOD=$(tally good); NONE=$(tally none); OTHER=$(tally other); STARTS=$(tally starts); LENGTHS=$(tally lengths)
 
 # Nothing wrong: say so, and leave no report behind that might be mistaken for a current one
@@ -112,8 +114,11 @@ if [[ $((STARTS+LENGTHS)) -eq 0 ]]; then
   if [[ $((GOOD+OTHER)) -eq 0 ]]; then
     dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\n\nNone of them is a SuperFLAC, so there was nothing to check." 10 80
   else
-    WORD=""; if [[ $OTHER -gt 0 ]]; then WORD="\nCuesheets not made by Semplice, so not checked: $OTHER"; fi
-    dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No Faulty SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\nFLACs without a cuesheet: $NONE$WORD\nSuperFLACs with nothing wrong: $GOOD\n\nNo faulty SuperFLACs were found." 12 80
+    COUNTS=("FLACs checked:" "$TOTAL" "FLACs without a cuesheet:" "$NONE")
+    if [[ $OTHER -gt 0 ]]; then COUNTS+=("Cuesheets not made by Semplice, so not checked:" "$OTHER"); fi
+    COUNTS+=("SuperFLACs with nothing wrong:" "$GOOD")
+    COUNTTEXT=$(count_line "${COUNTS[@]}")                                    # dialog wants its line breaks as a typed \n, not real ones
+    dialog --stdout --no-collapse --backtitle "Semplice SuperFLAC Integrity Testing" --title " No Faulty SuperFLACs Found " --msgbox "\n${COUNTTEXT//$'\n'/\\n}\n\nNo faulty SuperFLACs were found." 12 80
   fi
   return
 fi
@@ -125,7 +130,7 @@ fi
   echo "Folder checked: $CHECKDIR"
   echo "This report has been saved as $REPORT"
   echo
-  printf '%-50s %s\n' "FLACs checked:" "$TOTAL" "SuperFLACs with nothing wrong:" "$GOOD" "SuperFLACs with wrong start times:" "$STARTS" \
+  count_line "FLACs checked:" "$TOTAL" "SuperFLACs with nothing wrong:" "$GOOD" "SuperFLACs with wrong start times:" "$STARTS" \
     "SuperFLACs whose lengths don't add up:" "$LENGTHS" "Cuesheets not made by Semplice, so not checked:" "$OTHER" "FLACs without a cuesheet:" "$NONE"
   if [[ $LENGTHS -gt 0 ]]; then
     echo; echo "LENGTHS THAT DON'T ADD UP"
