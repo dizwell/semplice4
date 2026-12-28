@@ -113,7 +113,7 @@ if [[ $((STARTS+LENGTHS)) -eq 0 ]]; then
     dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\n\nNone of them is a SuperFLAC, so there was nothing to check." 10 80
   else
     WORD=""; if [[ $OTHER -gt 0 ]]; then WORD="\nCuesheets not made by Semplice, so not checked: $OTHER"; fi
-    dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No Faulty SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\nSuperFLACs with nothing wrong: $GOOD$WORD\n\nNo faulty SuperFLACs were found." 11 80
+    dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No Faulty SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\nSuperFLACs with nothing wrong: $GOOD$WORD\nFLACs without a cuesheet: $NONE\n\nNo faulty SuperFLACs were found." 12 80
   fi
   return
 fi
