@@ -47,7 +47,7 @@ function show_check_progress {
 NEWPERCENTAGE=$((SEEN*100/TOTAL))
 if [[ $NEWPERCENTAGE -ne $PERCENTAGE ]]; then
   PERCENTAGE=$NEWPERCENTAGE; LASTFOLDER=""
-  echo "$PERCENTAGE" | dialog --backtitle "Semplice SuperFLAC Checking" --title " Checking SuperFLACs " --gauge "\nChecking $TOTAL FLACs..." 10 70 0
+  echo "$PERCENTAGE" | dialog --backtitle "Semplice SuperFLAC Integrity Testing" --title " Checking SuperFLACs " --gauge "\nChecking $TOTAL FLACs..." 10 70 0
 fi
 FOLDER="${f%/*}"
 if [[ $FOLDER != "$LASTFOLDER" ]]; then
@@ -65,12 +65,12 @@ local TALLYFILE="$CONFDIR/tmp/check-tally.txt" SCREENFILE="$CONFDIR/tmp/check-re
 # Which folder? Unlike the working folder, it needn't have FLACs in it directly: anywhere beneath it will do
 # -----------------------------------------------------------------------------------------
 while true; do
-  CHECKDIR=$(dialog --backtitle "Semplice SuperFLAC Checking" --title " Check which folder, and all folders within it? " --dselect "$(pwd)/" $PICKHEIGHT 80 3>&1 1>&2 2>&3 3>&- )
+  CHECKDIR=$(dialog --backtitle "Semplice SuperFLAC Integrity Testing" --title " Check which folder, and all folders within it? " --dselect "$(pwd)/" $PICKHEIGHT 80 3>&1 1>&2 2>&3 3>&- )
   exitStatus=$?
   if [[ $exitStatus -ne 0 || -z $CHECKDIR ]]; then return; fi               # Cancel or Esc
   if [[ $CHECKDIR != "/" ]]; then CHECKDIR="${CHECKDIR%/}"; fi
   if [[ -d $CHECKDIR && -r $CHECKDIR ]]; then break; fi
-  dialog --stdout --backtitle "Semplice SuperFLAC Checking" --title " Folder Not Found! " --msgbox "\nThat folder does not exist or cannot be read:\n\n$CHECKDIR" 10 80
+  dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " Folder Not Found! " --msgbox "\nThat folder does not exist or cannot be read:\n\n$CHECKDIR" 10 80
 done
 
 # Find the FLACs, then check them one at a time. The names are kept null-separated, so that any character is safe
@@ -81,7 +81,7 @@ if LC_ALL=C sort -zf "$LISTFILE" > "$LISTFILE.sorted" 2>/dev/null; then mv "$LIS
 TOTAL=$(($(tr -cd '\0' < "$LISTFILE" | wc -c)))
 if [[ $TOTAL -eq 0 ]]; then
   rm -f "$LISTFILE"
-  dialog --stdout --backtitle "Semplice SuperFLAC Checking" --title " No FLACs Found! " --msgbox "\nThere are no FLACs in that folder, nor in any folder within it." 8 80
+  dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No FLACs Found! " --msgbox "\nThere are no FLACs in that folder, nor in any folder within it." 8 80
   return
 fi
 
@@ -110,10 +110,10 @@ GOOD=$(tally good); NONE=$(tally none); OTHER=$(tally other); STARTS=$(tally sta
 if [[ $((STARTS+LENGTHS)) -eq 0 ]]; then
   rm -f "$REPORT" "$LISTFILE" "$STARTSFILE" "$LENGTHSFILE" "$TALLYFILE"
   if [[ $((GOOD+OTHER)) -eq 0 ]]; then
-    dialog --stdout --backtitle "Semplice SuperFLAC Checking" --title " No SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\n\nNone of them is a SuperFLAC, so there was nothing to check." 10 80
+    dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\n\nNone of them is a SuperFLAC, so there was nothing to check." 10 80
   else
     WORD=""; if [[ $OTHER -gt 0 ]]; then WORD="\nCuesheets not made by Semplice, so not checked: $OTHER"; fi
-    dialog --stdout --backtitle "Semplice SuperFLAC Checking" --title " No Faulty SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\nSuperFLACs with nothing wrong: $GOOD$WORD\n\nNo faulty SuperFLACs were found." 11 80
+    dialog --stdout --backtitle "Semplice SuperFLAC Integrity Testing" --title " No Faulty SuperFLACs Found " --msgbox "\nFLACs checked: $TOTAL\nSuperFLACs with nothing wrong: $GOOD$WORD\n\nNo faulty SuperFLACs were found." 11 80
   fi
   return
 fi
@@ -140,12 +140,12 @@ fi
 } > "$SCREENFILE"
 if ! cp "$SCREENFILE" "$REPORT" 2>/dev/null; then $SEDPROG -i '/^This report has been saved as /d' "$SCREENFILE"; fi
 while true; do                                                              # As the metadata listing does it: the Help button is relabelled
-  dialog --backtitle "Semplice SuperFLAC Checking" --title " Faulty SuperFLACs Found: $((STARTS+LENGTHS)) " --exit-label "OK" \
+  dialog --backtitle "Semplice SuperFLAC Integrity Testing" --title " Faulty SuperFLACs Found: $((STARTS+LENGTHS)) " --exit-label "OK" \
          --help-button --help-label " Copy to Clipboard " --textbox "$SCREENFILE" 20 95
   BUTTON=$?
   if [[ $BUTTON -eq 1 || $BUTTON -eq 2 ]]; then                             # The second button is 1 or 2, depending on the version of dialog
     copy_to_clipboard "$SCREENFILE"
-    dialog --backtitle "Semplice SuperFLAC Checking" --title " Copied " --msgbox "\nThe entire report has been copied to the clipboard." 7 70
+    dialog --backtitle "Semplice SuperFLAC Integrity Testing" --title " Copied " --msgbox "\nThe entire report has been copied to the clipboard." 7 70
   else
     break
   fi
