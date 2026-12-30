@@ -60,6 +60,13 @@ elif [[ $exitStatus -eq 255 ]]; then
   BREAKME=1
 fi
 
+function name_has {
+# Is any of these words (separated by |) in the name being used to guess a genre? Whole words only,
+# so that Trio doesn't match Patriotic, but plurals ending in S or ES count
+  local WORDS="(^|[^[:alpha:]])($1)(S|ES)?([^[:alpha:]]|$)"
+  [[ $GUESSFROM =~ $WORDS ]]
+}
+
 function guess_from_folder {
 # Fill any blank recording-wide values by guessing from the folder name
   if [[ -z $NEWCOMPOSITION ]]; then  NEWCOMPOSITION=$(basename "$(pwd)"); fi
@@ -81,21 +88,28 @@ function guess_from_folder {
     NEWPERFORMER=$(echo "$NEWCOMPOSITION" | awk -F "(" '{print $(NF)}' | awk -F '-' '{print $1}' | awk -F ")" '{print $1}' | awk '{$1=$1};1')
   fi
 
-  if [[ -z $NEWGENRE ]]; then         # Convoluted guessing game for if NEWGENRE is blank
-    case "${NEWCOMPOSITION^^}" in
-      *SYMPHON* ) NEWGENRE="Symphonic";;
-      *SINFONI* ) NEWGENRE="Symphonic";;
-      *CONCERTO* ) NEWGENRE="Concerto";;
-      *QUARTET* ) NEWGENRE="Quartet";;
-      *SONATA* ) NEWGENRE="Chamber";;
-      *PIANO* ) NEWGENRE="Keyboard";;
-      *ORGAN* ) NEWGENRE="Keyboard";;
-      *HARPSICHORD* ) NEWGENRE="Keyboard";;
-      *INCIDENTAL* ) NEWGENRE="Film - Theatre - Radio";;
-      *REQUIEM* ) NEWGENRE="Choral";;
-      *MISSA* ) NEWGENRE="Choral";;
-      *MASS* ) NEWGENRE="Choral";;
-    esac
+  # Guess the genre from the words of the composition's name. The performer and year in the last brackets are
+  # left out, or "(Amadeus Quartet - 1970)" would count. The order matters, as the first match wins: trios and
+  # quintets have to be looked for before Piano, for example.
+  if [[ -z $NEWGENRE ]]; then
+    local GUESSFROM="$NEWCOMPOSITION"
+    if [[ $GUESSFROM == ?*"("* ]]; then GUESSFROM="${GUESSFROM%(*}"; fi
+    GUESSFROM="${GUESSFROM^^}"
+
+    if   name_has "SYMPHON[[:alpha:]]*"; then NEWGENRE="Symphonic"
+    elif name_has "CONCERTO|CONCIERTO|CONCERTANTE"; then NEWGENRE="Concerto"
+    elif name_has "SINFONI[[:alpha:]]*"; then NEWGENRE="Symphonic"
+    elif name_has "PIANO QUARTET|TRIO|QUINTET|SEXTET|SEPTET|OCTET|NONET"; then NEWGENRE="Chamber"
+    elif name_has "QUARTET[[:alpha:]]*"; then NEWGENRE="Quartet"           # Quartettsatz and Quartetto, too
+    elif name_has "PIANO SONATA"; then NEWGENRE="Keyboard"
+    elif name_has "SONATA"; then NEWGENRE="Chamber"
+    elif name_has "PIANO|PIANOFORTE|ORGAN|HARPSICHORD|CLAVIER|PRAELUDIUM|BUXWV"; then NEWGENRE="Keyboard"
+    elif name_has "INCIDENTAL"; then NEWGENRE="Film - Theatre - Radio"
+    elif name_has "PASSION"; then NEWGENRE="Oratorio"
+    elif name_has "REQUIEM|MISSA|MASS|MESSE|MAGNIFICAT|DEUM|MOTET|PSALM|ANTHEM|HYMN|MISERERE|STABAT|GLORIA|KYRIE|LAUDATE|JUBILATE|NUNC"; then NEWGENRE="Choral"
+    elif name_has "LIEDER"; then NEWGENRE="Vocal"
+    elif name_has "OVERTURE|OUVERTURE|DIVERTIMENTO|MARCH"; then NEWGENRE="Orchestral"
+    fi
   fi
 }
 
