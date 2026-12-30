@@ -97,9 +97,9 @@ if [[ $CANBEBOOSTED -eq 1 ]]; then                                              
     BOOSTED="+$CANDIDATE_BOOST-dB-$f"                                                           # e.g. "+3.5-dB-01 - Allegro.flac"
 
     if [[ $BITDEPTH -eq 24 ]]; then
-      "$FFMPEG" -nostdin -y -i "$f" -sample_fmt s32 -ar $SAMPLERATE -filter:a "volume='$CANDIDATE_BOOST'dB" "$BOOSTED" 2>/dev/null & FFPID=$!; spinner $FFPID
+      "$FFMPEG" -nostdin -y -i "$f" -sample_fmt s32 -ar $SAMPLERATE -frame_size 4096 -filter:a "volume='$CANDIDATE_BOOST'dB" "$BOOSTED" 2>/dev/null & FFPID=$!; spinner $FFPID
     else
-      "$FFMPEG" -nostdin -y -i "$f" -sample_fmt s16 -ar $SAMPLERATE -filter:a "volume='$CANDIDATE_BOOST'dB" "$BOOSTED" 2>/dev/null & FFPID=$!; spinner $FFPID
+      "$FFMPEG" -nostdin -y -i "$f" -sample_fmt s16 -ar $SAMPLERATE -frame_size 4096 -filter:a "volume='$CANDIDATE_BOOST'dB" "$BOOSTED" 2>/dev/null & FFPID=$!; spinner $FFPID
     fi
     wait $FFPID; FFSTATUS=$?
     BOOSTEDFILES+=("$BOOSTED")

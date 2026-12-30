@@ -268,10 +268,10 @@ tput cvvis
 }
 
 function convert_to_flac {
-# Audio CDs are always 16-bit, 44.1kHz, so the FLACs are too
+# Audio CDs are always 16-bit, 44.1kHz, so the FLACs are too. Their blocks are always 4096 samples: see semcaos.sh
 # ----------------------------------------------------------------------------------------------
 tput cup 22 4; echo "Now converting ripped files to FLACs...                        "
-$FDPROG -j 4 -d 1 -t f -e "wav" -x "$FFMPEG" -nostdin -hide_banner -loglevel 0 -i "{}" -sample_fmt s16 -ar 44100 -y "{.}-16.flac"
+$FDPROG -j 4 -d 1 -t f -e "wav" -x "$FFMPEG" -nostdin -hide_banner -loglevel 0 -i "{}" -sample_fmt s16 -ar 44100 -frame_size 4096 -y "{.}-16.flac"
 
 # Now delete the source WAVs, if configured to do so
 # ----------------------------------------------------------------------------------------------

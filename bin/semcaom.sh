@@ -288,7 +288,7 @@ $SEDPROG -i "s/'/'\\\''/g" "$CONFDIR/tmp/cao-tracklist.txt" 2>/dev/null         
 $SEDPROG -i "s/+^+^+/'/g" "$CONFDIR/tmp/cao-tracklist.txt"                      # Parse triple plusses and replace then with vanilla single quotes
 
 MESSAGE="Merging files…   "
-"$FFMPEG" -nostdin -hide_banner -loglevel 0 -f concat -safe 0 -i "$CONFDIR/tmp/cao-tracklist.txt" -max_muxing_queue_size 900000 "$FILENAME" & spinner $!
+"$FFMPEG" -nostdin -hide_banner -loglevel 0 -f concat -safe 0 -i "$CONFDIR/tmp/cao-tracklist.txt" -max_muxing_queue_size 900000 -frame_size 4096 "$FILENAME" & spinner $!
 rm -f "$CONFDIR/tmp/cao-tracklist.txt" "$CONFDIR/tmp/cao-firsttrack.flac" 2>/dev/null
 unset FIRSTBLOCK LARGESTBLOCK MERGEFIRST BLOCK
 
