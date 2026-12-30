@@ -103,7 +103,7 @@ function guess_from_folder {
     elif name_has "QUARTET[[:alpha:]]*"; then NEWGENRE="Quartet"           # Quartettsatz and Quartetto, too
     elif name_has "PIANO SONATA"; then NEWGENRE="Keyboard"
     elif name_has "SONATA"; then NEWGENRE="Chamber"
-    elif name_has "PIANO|PIANOFORTE|ORGAN|HARPSICHORD|CLAVIER|PRAELUDIUM|BUXWV"; then NEWGENRE="Keyboard"
+    elif name_has "PIANO|PIANOFORTE|ORGAN|HARPSICHORD|CLAVIER|PRAELUDIUM"; then NEWGENRE="Keyboard"
     elif name_has "INCIDENTAL"; then NEWGENRE="Film - Theatre - Radio"
     elif name_has "PASSION"; then NEWGENRE="Oratorio"
     elif name_has "REQUIEM|MISSA|MASS|MESSE|MAGNIFICAT|DEUM|MOTET|PSALM|ANTHEM|HYMN|MISERERE|STABAT|GLORIA|KYRIE|LAUDATE|JUBILATE|NUNC"; then NEWGENRE="Choral"
