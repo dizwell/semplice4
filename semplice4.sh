@@ -6,7 +6,7 @@
 # Full documentation available at:
 # https://bbritten.com/softwares/semplice/semplice
 #
-# Copyright © H. Rogers 2019-2026
+# Copyright © H. Rogers 2019-2027
 # Version 4.02 - December 31st, 2026 (?)
 #
 # This program is free software: you can redistribute it and/or modify

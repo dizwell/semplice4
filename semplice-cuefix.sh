@@ -19,7 +19,7 @@
 #
 # It needs only metaflac (which Semplice needs too) and works on Linux, MacOS and Windows (WSL2).
 #
-# Copyright © Howard Rogers 2026
+# Copyright © Howard Rogers 2019-2027
 # Version 1.00 - 27th December 2026
 #
 # This program is free software: you can redistribute it and/or modify it under the
@@ -101,7 +101,7 @@ get_cue "$1" > "$WORK/back"
 # ========================================================================================================
 clear 2>/dev/null
 echo; echo "  ${CYAN}Semplice Cuesheet Repair, version $PROGVERSION"
-echo "  Copyright © Howard Rogers 2026${NORMAL}"; echo
+echo "  Copyright © Howard Rogers 2019-2027${NORMAL}"; echo
 para "Versions of Semplice before 4.02 could give a SuperFLAC the wrong track start times in its embedded cuesheet, if it wasn't the first SuperFLAC to be created since Semplice was started."
 para "Your music is not harmed and plays perfectly, but an affected SuperFLAC would be cut in the wrong places if you ever split it back into separate tracks."
 para "This script finds any SuperFLACs with that problem and offers to repair them. It only looks to begin with: nothing is changed until you say so."
